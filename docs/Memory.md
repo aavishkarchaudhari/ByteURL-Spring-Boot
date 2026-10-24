@@ -1,0 +1,72 @@
+# ByteURL Backend — Memory
+
+> Read this file at the **start** of every session. Update it at the **end** of every task.
+> It exists so no one has to re-read the whole codebase or guess where things stand.
+
+---
+
+## Instructions for the AI (read first)
+
+1. Read this file, then the current phase in `Phases.md`. Do not scan the whole codebase unless needed.
+2. Follow `Rules.md`. If documents conflict: `PRD.md` > `Architecture.md` > `Rules.md` > `Phases.md`. Do not guess; ask.
+3. Work on **one task at a time**, inside the **current phase only**. No building ahead.
+4. State a short plan (files to create or change) before coding anything non-trivial.
+5. Keep diffs small. Change only what the task needs.
+6. Write tests with the code. Run the build and tests; report the **real** result. Never claim success without running.
+7. Verify library versions and APIs from official sources. Never use memory for version numbers. Latest stable that supports Java 25, no older versions (exception process in `Rules.md` section 3.4).
+8. Never invent APIs, results, or numbers. If unsure, say so.
+9. Ask before anything destructive or irreversible, or before adding a dependency.
+10. When the task is done: update the sections below and stop.
+
+---
+
+## Project snapshot
+
+- **Product:** ByteURL, a URL shortener SaaS (analytics-first, smart routing, link safety, AI insights)
+- **This repo:** `byteurl-backend` (Spring Boot). Frontend is a separate repo (`byteurl-frontend`, Next.js), built after the backend.
+- **Architecture:** modular monolith, Spring Modulith, base package `com.byteurl`
+- **Baseline:** Java 25 (LTS), Spring Boot 4.1.x (latest stable at scaffold), PostgreSQL 18.x, Redis, Maven
+- **Docs:** `docs/PRD.md`, `docs/Architecture.md`, `docs/Rules.md`, `docs/Phases.md`
+
+## Key decisions so far
+
+- Modular monolith, not microservices; Spring MVC with virtual threads (no WebFlux)
+- Redis Streams for click events, behind a `ClickEventPublisher` interface
+- Shared schema multi-tenancy with `workspace_id` and Hibernate `@TenantId`
+- Razorpay first for billing, behind a `PaymentGateway` interface
+- **Custom domains are out of scope for now**
+- No Lombok; records and plain Java
+
+## Current status
+
+- **Current phase:** Phase 0, Foundation and scaffold
+- **State:** Phase 0 scaffold implemented; version verification and final gate remain
+- **Last task completed:** Local application startup verification
+- **Next task:** Phase 0, task 1 (verify dependency versions against official sources)
+
+## Resolved dependency versions
+
+*Fill in during Phase 0. Record the version and the date it was checked.*
+
+| Dependency | Version | Checked on |
+|---|---|---|
+| Java | 25 | |
+| Spring Boot | | |
+| PostgreSQL | | |
+| Redis | | |
+| springdoc-openapi | | |
+
+## Known issues and open risks
+
+- **springdoc-openapi** may not yet support Spring Boot 4.1. Check before adding; if there is no compatible release, follow the exception process (ADR) and re-check each phase.
+
+## Log
+
+*Newest first. One short entry per completed task: date, what was done, anything the next session must know.*
+
+- 2026-10-24: Initial scaffold state recorded.
+- 2026-10-24: Reviewed the project documentation and initial repository status. Created the root `checklist.md` with the phased implementation and learning plan. The repository remains at Phase 0, task 1; the baseline test is blocked because Docker is unavailable to Testcontainers.
+- 2026-10-24: Added the `com.byteurl` Modulith root, module `package-info.java` markers, and `ModularityTests`. The focused architecture test passes; the full application test still requires Docker for Testcontainers.
+- 2026-10-24: Removed the obsolete `com.aavishkar.byteurl` application and generated tests after switching the scaffold to `com.byteurl`. No stale Java references remain; `ModularityTests` still passes.
+- 2026-10-24: Verified local startup after fixing the JVM timezone for the forked Spring Boot Maven process, adding the Spring Modulith `event_publication` Flyway schema, and adding the required completion/status columns. `mvnw.cmd spring-boot:run` starts successfully with the local profile and `/actuator/health` returns HTTP 200 with `status: UP`.
+- 2026-10-24: Phase 0 scaffold work is ready for delivery review: `com.byteurl` module markers and Modulith verification test, Docker Compose for PostgreSQL/Redis, UTC JVM configuration, and Flyway migrations V1-V4 for Spring Modulith event publication. `mvnw.cmd verify` passes and the local health endpoint is UP. The ShedLock table is deferred to Phase 9 when ShedLock is introduced.
