@@ -1,13 +1,13 @@
-package com.aavishkar.byteurl;
+package com.byteurl;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class ByteurlApplication {
+public class ByteUrlApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(ByteurlApplication.class, args);
+		SpringApplication.run(ByteUrlApplication.class, args);
 	}
 
 }
