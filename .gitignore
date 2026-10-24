@@ -34,3 +34,10 @@ build/
 
 # Documentation
 docs/
+
+.env
+*.log
+*.pem
+*.key
+GeoLite2*.mmdb
+logs/
