@@ -1,0 +1,2 @@
+ALTER TABLE event_publication
+    ADD COLUMN status VARCHAR(32) NOT NULL DEFAULT 'PROCESSING';
