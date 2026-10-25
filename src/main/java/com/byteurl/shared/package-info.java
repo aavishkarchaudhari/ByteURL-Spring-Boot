@@ -1,8 +1,2 @@
-/**
- * Shared kernel: base exceptions, Problem Details mapping, ID and time utilities, pagination,
- * security context helpers. Mark this package {@code @ApplicationModule(type = OPEN)} when the
- * first class is added.
- *
- * <p>Expected dependencies: none.
- */
+@org.springframework.modulith.ApplicationModule(type = org.springframework.modulith.ApplicationModule.Type.OPEN)
 package com.byteurl.shared;

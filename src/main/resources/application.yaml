@@ -1,3 +1,26 @@
 spring:
   application:
     name: byteurl
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    throw-exception-if-no-handler-found: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+byteurl:
+  short-base-url: http://localhost:8080
+
+logging:
+  structured:
+    format:
+      console: ecs

@@ -40,9 +40,9 @@
 ## Current status
 
 - **Current phase:** Phase 0, Foundation and scaffold
-- **State:** Phase 0 scaffold implemented; version verification and final gate remain
-- **Last task completed:** Local application startup verification
-- **Next task:** Phase 0, task 1 (verify dependency versions against official sources)
+- **State:** Phase 0 shared plumbing implemented; quality gate passes
+- **Last task completed:** Phase 0, task 7 (shared plumbing)
+- **Next task:** Phase 0, task 8 (quality gates)
 
 ## Resolved dependency versions
 
@@ -64,6 +64,8 @@
 
 *Newest first. One short entry per completed task: date, what was done, anything the next session must know.*
 
+- 2026-10-25: Completed Phase 0 task 7 shared plumbing. UTC is enforced at application startup and in Surefire tests; the Maven-run-only timezone setting was removed. Added the open `shared` Modulith module, stable-code exception hierarchy, RFC 9457 Problem Details advice, correlation ID filter, UTC `Clock`, validated `byteurl.short-base-url` properties, and profile-specific logging (readable `local`, Boot structured JSON otherwise). Added focused MVC tests for exception mappings, validation, malformed JSON, unknown routes, safe generic errors, correlation IDs, and UTC. Verified the exact Modulith 2.1.1 and Spring 7 APIs against local resolved JARs and official Spring documentation. No dependencies or future database tables were added. Next task is Phase 0 task 8.
+- 2026-10-25: Quality gate for task 7: `mvnw.cmd verify` passed with 14 tests, zero failures/errors/skips, and successful Spring Boot repackaging. The output included existing Java 25/Lombok Unsafe and Mockito dynamic-agent warnings; no task-7 failure.
 - 2026-10-24: Initial scaffold state recorded.
 - 2026-10-24: Reviewed the project documentation and initial repository status. Created the root `checklist.md` with the phased implementation and learning plan. The repository remains at Phase 0, task 1; the baseline test is blocked because Docker is unavailable to Testcontainers.
 - 2026-10-24: Added the `com.byteurl` Modulith root, module `package-info.java` markers, and `ModularityTests`. The focused architecture test passes; the full application test still requires Docker for Testcontainers.
