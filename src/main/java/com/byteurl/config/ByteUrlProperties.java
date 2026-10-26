@@ -8,7 +8,8 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties("byteurl")
 public record ByteUrlProperties(
-		@NotBlank
-		@Pattern(regexp = "https?://[^\\s/$.?#].[^\\s]*", message = "must be an HTTP or HTTPS URL")
-		String shortBaseUrl) {
-}
+        @NotBlank
+                @Pattern(
+                        regexp = "https?://[^\\s/$.?#].[^\\s]*",
+                        message = "must be an HTTP or HTTPS URL")
+                String shortBaseUrl) {}

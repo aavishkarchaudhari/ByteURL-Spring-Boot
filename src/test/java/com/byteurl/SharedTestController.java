@@ -17,28 +17,26 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class SharedTestController {
 
-	@GetMapping("/errors/{path}")
-	void error(@PathVariable String path) {
-		throw switch (path) {
-			case "not-found" -> new NotFoundException("NOT_FOUND", "safe detail");
-			case "conflict" -> new ConflictException("CONFLICT", "safe detail");
-			case "validation" -> new ValidationException("VALIDATION", "safe detail");
-			case "forbidden" -> new ForbiddenException("FORBIDDEN", "safe detail");
-			case "quota" -> new QuotaExceededException("QUOTA", "safe detail");
-			case "external" -> new ExternalServiceException("EXTERNAL", "safe detail");
-			default -> new IllegalArgumentException("unknown");
-		};
-	}
+    @GetMapping("/errors/{path}")
+    void error(@PathVariable String path) {
+        throw switch (path) {
+            case "not-found" -> new NotFoundException("NOT_FOUND", "safe detail");
+            case "conflict" -> new ConflictException("CONFLICT", "safe detail");
+            case "validation" -> new ValidationException("VALIDATION", "safe detail");
+            case "forbidden" -> new ForbiddenException("FORBIDDEN", "safe detail");
+            case "quota" -> new QuotaExceededException("QUOTA", "safe detail");
+            case "external" -> new ExternalServiceException("EXTERNAL", "safe detail");
+            default -> new IllegalArgumentException("unknown");
+        };
+    }
 
-	@PostMapping("/validate")
-	void validate(@Valid @RequestBody Request request) {
-	}
+    @PostMapping("/validate")
+    void validate(@Valid @RequestBody Request request) {}
 
-	@GetMapping("/unexpected")
-	void unexpected() {
-		throw new IllegalStateException("internal SQL class detail");
-	}
+    @GetMapping("/unexpected")
+    void unexpected() {
+        throw new IllegalStateException("internal SQL class detail");
+    }
 
-	record Request(@NotBlank String name) {
-	}
+    record Request(@NotBlank String name) {}
 }

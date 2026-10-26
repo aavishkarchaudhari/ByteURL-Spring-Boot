@@ -1,8 +1,5 @@
 package com.byteurl.shared.web;
 
-import java.util.List;
-import java.util.Map;
-
 import com.byteurl.shared.ByteUrlException;
 import com.byteurl.shared.ConflictException;
 import com.byteurl.shared.ExternalServiceException;
@@ -10,6 +7,8 @@ import com.byteurl.shared.ForbiddenException;
 import com.byteurl.shared.NotFoundException;
 import com.byteurl.shared.QuotaExceededException;
 import com.byteurl.shared.ValidationException;
+import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -17,100 +16,121 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.ErrorResponseException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class ProblemDetailsAdvice {
 
-	private static final Logger log = LoggerFactory.getLogger(ProblemDetailsAdvice.class);
+    private static final Logger log = LoggerFactory.getLogger(ProblemDetailsAdvice.class);
 
-	@ExceptionHandler(NotFoundException.class)
-	ProblemDetail notFound(NotFoundException exception) {
-		return known(exception, HttpStatus.NOT_FOUND);
-	}
+    @ExceptionHandler(NotFoundException.class)
+    ProblemDetail notFound(NotFoundException exception) {
+        return known(exception, HttpStatus.NOT_FOUND);
+    }
 
-	@ExceptionHandler(ConflictException.class)
-	ProblemDetail conflict(ConflictException exception) {
-		return known(exception, HttpStatus.CONFLICT);
-	}
+    @ExceptionHandler(ConflictException.class)
+    ProblemDetail conflict(ConflictException exception) {
+        return known(exception, HttpStatus.CONFLICT);
+    }
 
-	@ExceptionHandler(ValidationException.class)
-	ProblemDetail validation(ValidationException exception) {
-		return known(exception, HttpStatus.UNPROCESSABLE_ENTITY);
-	}
+    @ExceptionHandler(ValidationException.class)
+    ProblemDetail validation(ValidationException exception) {
+        return known(exception, HttpStatus.UNPROCESSABLE_ENTITY);
+    }
 
-	@ExceptionHandler(ForbiddenException.class)
-	ProblemDetail forbidden(ForbiddenException exception) {
-		return known(exception, HttpStatus.FORBIDDEN);
-	}
+    @ExceptionHandler(ForbiddenException.class)
+    ProblemDetail forbidden(ForbiddenException exception) {
+        return known(exception, HttpStatus.FORBIDDEN);
+    }
 
-	@ExceptionHandler(QuotaExceededException.class)
-	ProblemDetail quota(QuotaExceededException exception) {
-		return known(exception, HttpStatus.TOO_MANY_REQUESTS);
-	}
+    @ExceptionHandler(QuotaExceededException.class)
+    ProblemDetail quota(QuotaExceededException exception) {
+        return known(exception, HttpStatus.TOO_MANY_REQUESTS);
+    }
 
-	@ExceptionHandler(ExternalServiceException.class)
-	ProblemDetail external(ExternalServiceException exception) {
-		return known(exception, HttpStatus.BAD_GATEWAY);
-	}
+    @ExceptionHandler(ExternalServiceException.class)
+    ProblemDetail external(ExternalServiceException exception) {
+        return known(exception, HttpStatus.BAD_GATEWAY);
+    }
 
-	@ExceptionHandler(MethodArgumentNotValidException.class)
-	ProblemDetail beanValidation(MethodArgumentNotValidException exception) {
-		ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "REQUEST_VALIDATION_FAILED",
-				"Request validation failed.");
-		List<Map<String, String>> errors = exception.getBindingResult().getFieldErrors().stream()
-			.map(error -> Map.of("field", error.getField(), "message", error.getDefaultMessage()))
-			.toList();
-		problem.setProperty("fieldErrors", errors);
-		return problem;
-	}
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ProblemDetail beanValidation(MethodArgumentNotValidException exception) {
+        ProblemDetail problem =
+                problem(
+                        HttpStatus.BAD_REQUEST,
+                        "REQUEST_VALIDATION_FAILED",
+                        "Request validation failed.");
+        List<Map<String, String>> errors =
+                exception.getBindingResult().getFieldErrors().stream()
+                        .map(
+                                error ->
+                                        Map.of(
+                                                "field",
+                                                error.getField(),
+                                                "message",
+                                                error.getDefaultMessage()))
+                        .toList();
+        problem.setProperty("fieldErrors", errors);
+        return problem;
+    }
 
-	@ExceptionHandler(HandlerMethodValidationException.class)
-	ProblemDetail methodValidation() {
-		return problem(HttpStatus.BAD_REQUEST, "REQUEST_VALIDATION_FAILED", "Request validation failed.");
-	}
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    ProblemDetail methodValidation() {
+        return problem(
+                HttpStatus.BAD_REQUEST, "REQUEST_VALIDATION_FAILED", "Request validation failed.");
+    }
 
-	@ExceptionHandler(HttpMessageNotReadableException.class)
-	ProblemDetail malformedJson() {
-		return problem(HttpStatus.BAD_REQUEST, "MALFORMED_JSON", "Request body is malformed.");
-	}
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ProblemDetail malformedJson() {
+        return problem(HttpStatus.BAD_REQUEST, "MALFORMED_JSON", "Request body is malformed.");
+    }
 
-	@ExceptionHandler(NoResourceFoundException.class)
-	ProblemDetail unknownRoute() {
-		return problem(HttpStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The requested route was not found.");
-	}
+    @ExceptionHandler(NoResourceFoundException.class)
+    ProblemDetail unknownRoute() {
+        return problem(
+                HttpStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The requested route was not found.");
+    }
 
-	@ExceptionHandler(ErrorResponseException.class)
-	ProblemDetail errorResponse(ErrorResponseException exception) {
-		ProblemDetail problem = exception.getBody();
-		problem.setProperty("code", "HTTP_ERROR");
-		problem.setProperty("correlationId", correlationId());
-		return problem;
-	}
+    @ExceptionHandler(ErrorResponseException.class)
+    ProblemDetail errorResponse(ErrorResponseException exception) {
+        ProblemDetail problem = exception.getBody();
+        problem.setProperty("code", "HTTP_ERROR");
+        problem.setProperty("correlationId", correlationId());
+        return problem;
+    }
 
-	@ExceptionHandler(Exception.class)
-	ProblemDetail unexpected(Exception exception) {
-		log.error("Unhandled request failure correlationId={} type={}", correlationId(), exception.getClass().getSimpleName());
-		return problem(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "An unexpected error occurred.");
-	}
+    @ExceptionHandler(Exception.class)
+    ProblemDetail unexpected(Exception exception) {
+        log.error(
+                "Unhandled request failure correlationId={} type={}",
+                correlationId(),
+                exception.getClass().getSimpleName());
+        return problem(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "INTERNAL_ERROR",
+                "An unexpected error occurred.");
+    }
 
-	private ProblemDetail known(ByteUrlException exception, HttpStatus status) {
-		log.warn("Request failed with code={} correlationId={}", exception.errorCode(), correlationId());
-		return problem(status, exception.errorCode(), exception.getMessage());
-	}
+    private ProblemDetail known(ByteUrlException exception, HttpStatus status) {
+        log.warn(
+                "Request failed with code={} correlationId={}",
+                exception.errorCode(),
+                correlationId());
+        return problem(status, exception.errorCode(), exception.getMessage());
+    }
 
-	private ProblemDetail problem(HttpStatus status, String code, String detail) {
-		ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
-		problem.setProperty("code", code);
-		problem.setProperty("correlationId", correlationId());
-		return problem;
-	}
+    private ProblemDetail problem(HttpStatus status, String code, String detail) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+        problem.setProperty("code", code);
+        problem.setProperty("correlationId", correlationId());
+        return problem;
+    }
 
-	private String correlationId() {
-		return MDC.get("correlationId");
-	}
+    private String correlationId() {
+        return MDC.get("correlationId");
+    }
 }
