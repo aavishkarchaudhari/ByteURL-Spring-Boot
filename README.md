@@ -14,3 +14,13 @@ Formatting is checked during `mvnw.cmd verify`.
 
 Integration tests use Testcontainers with real PostgreSQL 18 and Redis 8 containers.
 Docker must be running before executing the test suite or `mvnw.cmd verify`.
+
+## API documentation
+
+When running with the `local` profile, API documentation is available at:
+
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+
+These endpoints are enabled only for local and test profiles. They are disabled by
+default in other profiles.

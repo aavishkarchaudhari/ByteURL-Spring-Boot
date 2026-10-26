@@ -40,9 +40,9 @@
 ## Current status
 
 - **Current phase:** Phase 0, Foundation and scaffold
-- **State:** Phase 0 quality gates implemented; full verification awaits Docker
-- **Last task completed:** Phase 0, task 8 (quality gates)
-- **Next task:** Phase 0, task 9 (OpenAPI with springdoc 3.1.0)
+- **State:** Phase 0 OpenAPI documentation implemented and fully verified
+- **Last task completed:** Phase 0, task 9 (OpenAPI documentation)
+- **Next task:** Phase 0, task 10 (CI with GitHub Actions)
 
 ## Resolved dependency versions
 
@@ -60,7 +60,7 @@
 | ArchUnit JUnit 5 | 1.5.1 | 2026-10-25 |
 | Testcontainers | 2.0.5 (Boot-managed) | 2026-10-25 |
 | google-java-format | 1.36.1 | 2026-10-25 |
-| springdoc-openapi | 3.1.0 (planned task 9) | |
+| springdoc-openapi | 3.2.0 | 2026-10-26 |
 
 ## Known issues and open risks
 
@@ -71,6 +71,7 @@
 
 *Newest first. One short entry per completed task: date, what was done, anything the next session must know.*
 
+- 2026-10-26: Completed Phase 0 task 9. Added springdoc-openapi 3.2.0 (verified against official GitHub release notes and Maven Central on 2026-10-26), local/test-only OpenAPI and Swagger UI exposure, `/api/v1/**` path filtering, ByteURL metadata, reusable RFC 9457 Problem Details schema and error responses, and integration tests for enabled and disabled documentation. No security schemes were added. Next task is Phase 0 task 10, CI with GitHub Actions.
 - 2026-10-25: Completed Phase 0 task 8 quality gates. Added Spotless 3.10.4 with google-java-format 1.36.1 AOSP formatting and `verify` enforcement, SpotBugs 4.10.5.0 with default effort/threshold, ArchUnit JUnit 5 1.5.1 rules, a shared PostgreSQL 18/Redis 8 Testcontainers integration base, smoke integration coverage, and README formatting/test instructions. Architecture and Modulith tests pass. SpotBugs reported one `HRS_REQUEST_PARAMETER_TO_HTTP_HEADER` warning for the correlation ID response; it is narrowly excluded because the value is constrained to a 1-64 character header-safe allowlist before writing. No blanket suppressions were added. `mvnw.cmd verify` ran 24 tests: 23 passed, 1 errored because Docker is unavailable for the required real-container smoke test; Spotless passed and SpotBugs passed with zero findings after the justified exclusion. The Docker-dependent gate must be rerun with Docker running. Next task is Phase 0 task 9, OpenAPI with springdoc 3.1.0.
 - 2026-10-25: Completed Phase 0 task 7 shared plumbing. UTC is enforced at application startup and in Surefire tests; the Maven-run-only timezone setting was removed. Added the open `shared` Modulith module, stable-code exception hierarchy, RFC 9457 Problem Details advice, correlation ID filter, UTC `Clock`, validated `byteurl.short-base-url` properties, and profile-specific logging (readable `local`, Boot structured JSON otherwise). Added focused MVC tests for exception mappings, validation, malformed JSON, unknown routes, safe generic errors, correlation IDs, and UTC. Verified the exact Modulith 2.1.1 and Spring 7 APIs against local resolved JARs and official Spring documentation. No dependencies or future database tables were added. Next task is Phase 0 task 8.
 - 2026-10-25: Quality gate for task 7: `mvnw.cmd verify` passed with 14 tests, zero failures/errors/skips, and successful Spring Boot repackaging. The output included existing Java 25/Lombok Unsafe and Mockito dynamic-agent warnings; no task-7 failure.
