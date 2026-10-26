@@ -13,6 +13,12 @@ spring:
       port: 6379
       password: ${REDIS_PASSWORD}
 
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
 byteurl:
   short-base-url: http://localhost:8080
 

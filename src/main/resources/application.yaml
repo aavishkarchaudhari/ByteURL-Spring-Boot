@@ -17,6 +17,13 @@ management:
       probes:
         enabled: true
 
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+  paths-to-match: /api/v1/**
+
 byteurl:
   short-base-url: http://localhost:8080
 
