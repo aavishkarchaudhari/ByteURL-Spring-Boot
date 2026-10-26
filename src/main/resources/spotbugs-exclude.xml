@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+	<!-- CorrelationIdFilter writes only a strict, length-limited allowlist value to the response header. -->
+	<Match>
+		<Class name="com.byteurl.shared.web.CorrelationIdFilter" />
+		<Method name="doFilterInternal" />
+		<Bug pattern="HRS_REQUEST_PARAMETER_TO_HTTP_HEADER" />
+	</Match>
+</FindBugsFilter>
