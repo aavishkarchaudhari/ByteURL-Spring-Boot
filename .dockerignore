@@ -1,0 +1,12 @@
+.git
+.env
+.idea
+.vscode
+target
+docs
+*.log
+Dockerfile
+compose.yaml
+README.md
+HELP.md
+mvnw.cmd

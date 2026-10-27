@@ -40,9 +40,9 @@
 ## Current status
 
 - **Current phase:** Phase 0, Foundation and scaffold
-- **State:** Phase 0 CI pipeline implemented; local configuration validation completed
-- **Last task completed:** Phase 0, task 10 (CI with GitHub Actions)
-- **Next task:** Phase 0, task 11 (Dockerfile)
+- **State:** Phase 0 Docker image and full Compose stack implemented and verified
+- **Last task completed:** Phase 0, task 11 (Dockerfile and Docker Compose app)
+- **Next task:** Phase 0, task 12 (Documentation wrap-up and Phase 0 exit check)
 
 ## Resolved dependency versions
 
@@ -64,6 +64,8 @@
 | actions/checkout | v7 | 2026-10-27 |
 | actions/setup-java | v6 | 2026-10-27 |
 | actions/upload-artifact | v7 | 2026-10-27 |
+| Eclipse Temurin JDK image | 25-jdk | 2026-10-27 |
+| Eclipse Temurin JRE image | 25-jre | 2026-10-27 |
 
 ## Known issues and open risks
 
@@ -74,6 +76,7 @@
 
 *Newest first. One short entry per completed task: date, what was done, anything the next session must know.*
 
+- 2026-10-27: Completed Phase 0 task 11. Added a multi-stage Java 25 Dockerfile using official Eclipse Temurin `25-jdk` and `25-jre` images, Maven BuildKit dependency caching, Spring Boot 4.1 `tools` layered-jar extraction, ordered dependency/loader/snapshot/application layers, UTC, container memory sizing, port 8080, and a non-root `spring` user. Added `.dockerignore` for source-control metadata, secrets, build output, IDE files, logs, documentation, and local-only files. Added the `app` Compose service under the `app` profile; plain `docker compose up -d` remains PostgreSQL/Redis only. The container uses the `prod` profile so local-only API documentation and `.env` import are not enabled, while default ECS structured logging remains active. The Temurin JRE image did not contain `wget` or `curl`, so the runtime installs only `wget` for the HTTP healthcheck. The first layered runtime attempt exposed that Spring Boot 4.1 tools extraction produced `byteurl-0.0.1-SNAPSHOT.jar` rather than `application.jar`; the build stage now renames that extracted application jar before the exec-form entrypoint. Added dependency-aware health checks and environment-based PostgreSQL/Redis settings. Added a no-push Docker image build to CI and Docker run instructions to README. Official image tags and Spring Boot tools-mode documentation were checked on 2026-10-27. Final `docker build` succeeded; image size was 795,601,800 bytes. `docker compose --profile app up --build -d` succeeded; `/actuator/health` returned HTTP 200 with status UP, the app ran as `uid=999(spring)`, logs were ECS JSON, `/v3/api-docs` and `/swagger-ui.html` returned HTTP 401 under the non-local profile, the container healthcheck became healthy, and `docker compose --profile app down` completed without `-v`. Next task is Phase 0 task 12, documentation wrap-up and Phase 0 exit check.
 - 2026-10-27: Completed Phase 0 task 10. Added GitHub Actions CI for `main` pushes and pull requests with least-privilege contents read access, cancellation of superseded runs, a 15-minute timeout, Temurin Java 25 and Maven caching, `./mvnw -B verify`, and failure-only Surefire/Failsafe report artifacts. Verified the official stable action majors on 2026-10-27: checkout v7, setup-java v6, and upload-artifact v7. Added weekly grouped minor/patch Dependabot updates for Maven and GitHub Actions. Added the CI badge and verification command note to README. The Maven wrapper was mode `100644`; it was changed to executable with `git update-index --chmod=+x mvnw` for Linux CI. YAML was validated locally; GitHub Actions itself was not run locally. No secrets, dependencies, Docker image build, or deployment were added. Next task is Phase 0 task 11, Dockerfile.
 - 2026-10-26: Completed Phase 0 task 9. Added springdoc-openapi 3.2.0 (verified against official GitHub release notes and Maven Central on 2026-10-26), local/test-only OpenAPI and Swagger UI exposure, `/api/v1/**` path filtering, ByteURL metadata, reusable RFC 9457 Problem Details schema and error responses, and integration tests for enabled and disabled documentation. No security schemes were added. Next task is Phase 0 task 10, CI with GitHub Actions.
 - 2026-10-25: Completed Phase 0 task 8 quality gates. Added Spotless 3.10.4 with google-java-format 1.36.1 AOSP formatting and `verify` enforcement, SpotBugs 4.10.5.0 with default effort/threshold, ArchUnit JUnit 5 1.5.1 rules, a shared PostgreSQL 18/Redis 8 Testcontainers integration base, smoke integration coverage, and README formatting/test instructions. Architecture and Modulith tests pass. SpotBugs reported one `HRS_REQUEST_PARAMETER_TO_HTTP_HEADER` warning for the correlation ID response; it is narrowly excluded because the value is constrained to a 1-64 character header-safe allowlist before writing. No blanket suppressions were added. `mvnw.cmd verify` ran 24 tests: 23 passed, 1 errored because Docker is unavailable for the required real-container smoke test; Spotless passed and SpotBugs passed with zero findings after the justified exclusion. The Docker-dependent gate must be rerun with Docker running. Next task is Phase 0 task 9, OpenAPI with springdoc 3.1.0.

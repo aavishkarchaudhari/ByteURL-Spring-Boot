@@ -4,6 +4,16 @@
 
 CI runs `./mvnw verify` on pushes and pull requests targeting `main`.
 
+## Run everything in Docker
+
+With Docker Desktop running and `.env` configured, start PostgreSQL, Redis, and the application with:
+
+```text
+docker compose --profile app up --build -d
+```
+
+The application is available at `http://localhost:8080/actuator/health`.
+
 ## Formatting
 
 Apply the project formatter with:
