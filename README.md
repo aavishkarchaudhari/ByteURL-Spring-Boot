@@ -1,5 +1,9 @@
 # ByteURL Backend
 
+[![CI](https://github.com/aavishkarchaudhari/ByteURL-Spring-Boot/actions/workflows/ci.yml/badge.svg)](https://github.com/aavishkarchaudhari/ByteURL-Spring-Boot/actions/workflows/ci.yml)
+
+CI runs `./mvnw verify` on pushes and pull requests targeting `main`.
+
 ## Formatting
 
 Apply the project formatter with:
