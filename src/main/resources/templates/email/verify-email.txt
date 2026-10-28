@@ -1,0 +1,6 @@
+ByteURL
+
+Verify your email, [[${name}]]
+
+Confirm your email address to start using ByteURL:
+[[${actionLink}]]

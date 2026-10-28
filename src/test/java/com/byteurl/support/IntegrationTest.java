@@ -10,16 +10,20 @@ public abstract class IntegrationTest {
     private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:18");
     private static final GenericContainer<?> REDIS =
             new GenericContainer<>("redis:8").withExposedPorts(6379);
+    protected static final GenericContainer<?> MAILPIT =
+            new GenericContainer<>("axllent/mailpit:v1.32.0").withExposedPorts(1025, 8025);
 
     static {
         POSTGRES.start();
         REDIS.start();
+        MAILPIT.start();
         Runtime.getRuntime()
                 .addShutdownHook(
                         new Thread(
                                 () -> {
                                     POSTGRES.stop();
                                     REDIS.stop();
+                                    MAILPIT.stop();
                                 }));
     }
 
@@ -30,5 +34,7 @@ public abstract class IntegrationTest {
         registry.add("spring.datasource.password", POSTGRES::getPassword);
         registry.add("spring.data.redis.host", REDIS::getHost);
         registry.add("spring.data.redis.port", REDIS::getFirstMappedPort);
+        registry.add("spring.mail.host", MAILPIT::getHost);
+        registry.add("spring.mail.port", MAILPIT::getFirstMappedPort);
     }
 }

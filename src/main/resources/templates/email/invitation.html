@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body style="margin:0;background:#F5EFE6;color:#2f3020;font-family:Arial,sans-serif">
+<div style="max-width:560px;margin:32px auto;padding:32px;background:#fffdf9">
+  <h1 style="color:#5A5E33">You have been invited</h1>
+  <p>You have been invited to join <strong th:text="${workspaceName}">a ByteURL workspace</strong>.</p>
+  <p><a th:href="${actionLink}" style="color:#5A5E33">Accept the invitation</a></p>
+</div>
+</body>
+</html>
