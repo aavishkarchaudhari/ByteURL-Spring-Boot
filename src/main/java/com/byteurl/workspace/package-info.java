@@ -1,5 +1,5 @@
 /**
- * Workspaces: workspaces, members, invitations, roles, audit log.
+ * Workspaces: workspaces, members, invitations, and roles.
  *
  * <p>Expected dependencies: identity, shared.
  */

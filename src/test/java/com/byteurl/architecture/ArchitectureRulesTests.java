@@ -97,6 +97,17 @@ class ArchitectureRulesTests {
     }
 
     @Test
+    void notificationDoesNotDependOnIdentity() {
+        noClasses()
+                .that()
+                .resideInAnyPackage("com.byteurl.notification..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage("com.byteurl.identity..")
+                .check(classes);
+    }
+
+    @Test
     void doesNotExposeJpaEntitiesThroughWeb() {
         ArchRule rule =
                 classes()

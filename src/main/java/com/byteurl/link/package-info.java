@@ -1,6 +1,5 @@
 /**
- * Links: short-code generation, aliases, tags, campaigns, expiry, passwords, bulk import/export,
- * QR.
+ * Links: short-code generation, aliases, tags, expiry, and passwords.
  *
  * <p>Expected dependencies: workspace, billing (quota check), shared.
  */

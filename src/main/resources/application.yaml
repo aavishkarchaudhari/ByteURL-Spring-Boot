@@ -10,6 +10,15 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT}
+    username: ${SMTP_USERNAME}
+    password: ${SMTP_PASSWORD}
+    properties:
+      "[mail.smtp.connectiontimeout]": ${SMTP_CONNECTION_TIMEOUT:5000}
+      "[mail.smtp.timeout]": ${SMTP_READ_TIMEOUT:5000}
+      "[mail.smtp.writetimeout]": ${SMTP_WRITE_TIMEOUT:5000}
 
 management:
   endpoint:
@@ -26,6 +35,12 @@ springdoc:
 
 byteurl:
   short-base-url: http://localhost:8080
+  workspace:
+    frontend-base-url: ${BYTEURL_FRONTEND_BASE_URL}
+  notification:
+    from-address: ${BYTEURL_EMAIL_FROM}
+    from-name: ${BYTEURL_EMAIL_FROM_NAME}
+    frontend-base-url: ${BYTEURL_FRONTEND_BASE_URL}
 
 logging:
   structured:

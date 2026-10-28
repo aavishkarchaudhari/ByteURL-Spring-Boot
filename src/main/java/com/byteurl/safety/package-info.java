@@ -1,5 +1,5 @@
 /**
- * Safety: URL scanning, periodic re-scan, link health checks, abuse reports.
+ * Safety: URL scanning and abuse reports.
  *
  * <p>Expected dependencies: link, shared.
  */

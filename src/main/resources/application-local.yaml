@@ -12,6 +12,13 @@ spring:
       host: localhost
       port: 6379
       password: ${REDIS_PASSWORD}
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 5000
+      "[mail.smtp.writetimeout]": 5000
 
 springdoc:
   api-docs:
@@ -21,6 +28,12 @@ springdoc:
 
 byteurl:
   short-base-url: http://localhost:8080
+  workspace:
+    frontend-base-url: http://localhost:3000
+  notification:
+    from-address: ${BYTEURL_EMAIL_FROM:hello@byteurl.local}
+    from-name: ${BYTEURL_EMAIL_FROM_NAME:ByteURL}
+    frontend-base-url: ${BYTEURL_FRONTEND_BASE_URL:http://localhost:3000}
 
 logging:
   structured:
