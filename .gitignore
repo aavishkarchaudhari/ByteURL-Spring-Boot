@@ -1,4 +1,3 @@
-HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
@@ -32,12 +31,14 @@ build/
 ### VS Code ###
 .vscode/
 
-# Documentation
-docs/
-
 .env
+.env.*
+!.env.example
 *.log
 *.pem
 *.key
 GeoLite2*.mmdb
 logs/
+
+# Docs
+docs/

@@ -2,96 +2,101 @@
 
 [![CI](https://github.com/aavishkarchaudhari/ByteURL-Spring-Boot/actions/workflows/ci.yml/badge.svg)](https://github.com/aavishkarchaudhari/ByteURL-Spring-Boot/actions/workflows/ci.yml)
 
-**Status:** Phase 0 complete; Phase 1 (Identity) not started.
+**Status:** MVP foundation complete; authentication is the next implementation task.
 
-ByteURL is an API-first URL shortener backend for developers and small teams.
-It is designed as a modular monolith with link analytics, workspaces, smart
-routing, and link safety in the approved delivery scope.
+ByteURL is an API-first URL shortener backend. The current MVP is a secure,
+maintainable modular monolith that supports user accounts, short-link
+management, redirects, and basic click analytics. The frontend is a separate
+project; this repository provides the REST API contract it will consume.
 
-## Technology stack
+## MVP scope
+
+- Spring Boot modular monolith with PostgreSQL, Flyway, and Redis where useful
+- Registration, email verification, login, logout, JWT access tokens,
+  refresh-token handling, password reset, and basic account management
+- URL validation and normalization
+- Automatic unique short-code generation
+- Create, view, update, delete, enable, disable, and expire links
+- Cached redirects with correct handling of invalid, expired, and disabled links
+- Total clicks, timestamps, click history, and basic analytics APIs
+- Validation, Problem Details errors, correlation IDs, structured logs,
+  health checks, automated tests, CI, and Docker
+
+Custom aliases, workspaces, API keys, billing, advanced analytics, external
+safety providers, and organization administration are deferred. See
+[`docs/PRD.md`](docs/PRD.md).
+
+## Technology
 
 - Java 25 and Spring Boot 4.1.1
 - Spring MVC with Java virtual threads
 - Spring Modulith 2.1.1 and ArchUnit 1.5.1
 - PostgreSQL 18 and Redis 8
-- springdoc-openapi 3.2.0 for local/test API documentation
-- Maven, Spotless 3.10.4 with google-java-format 1.36.1, and SpotBugs 4.10.5.0
+- Flyway, springdoc-openapi 3.2.0, Maven
+- Spotless 3.10.4 with google-java-format 1.36.1
+- SpotBugs 4.10.5.0
 - Eclipse Temurin `25-jdk` and `25-jre` container images
 
-The versions above are the versions resolved or configured for this repository
-and are recorded with check dates in [`docs/Memory.md`](docs/Memory.md).
+Resolved versions and verification dates are recorded in
+[`docs/Memory.md`](docs/Memory.md).
 
-## Quick start
+## Local development
 
-Copy the example environment file and start the local dependencies:
+Copy the example environment file and start PostgreSQL, Redis, and Mailpit:
 
 ```powershell
 Copy-Item .env.example .env
 docker compose up -d
 ```
 
-Mailpit captures local email delivery. Open its web UI at
-`http://localhost:8025` (SMTP is available on localhost port `1025`).
-The Compose service uses the pinned `axllent/mailpit:v1.32.0` image, verified
-on 2026-10-28.
-
-Run the application from the IDE or Maven with the local profile:
+Run the application with the local profile:
 
 ```powershell
 $env:SPRING_PROFILES_ACTIVE = "local"
 .\mvnw.cmd spring-boot:run
 ```
 
-The local profile reads connection settings from `.env` and enables the local
-API documentation endpoints.
+Mailpit is available at `http://localhost:8025`. Local OpenAPI documentation
+is available at `http://localhost:8080/v3/api-docs` and
+`http://localhost:8080/swagger-ui.html`.
 
-## Run everything in Docker
+## Run the application in Docker
 
-With Docker Desktop running and `.env` configured, start PostgreSQL, Redis, and
-the application with:
+With Docker Desktop running and `.env` configured:
 
 ```powershell
 docker compose --profile app up --build -d
 ```
 
-The application health endpoint is available at
-`http://localhost:8080/actuator/health`. Stop the stack without deleting its
-volumes with:
+The health endpoint is `http://localhost:8080/actuator/health`. Stop the stack
+without deleting volumes with:
 
 ```powershell
 docker compose --profile app down
 ```
 
-## Tests
+## Tests and formatting
 
-Integration tests use Testcontainers with real PostgreSQL 18 and Redis 8
-containers. Docker must be running before executing the suite:
+Integration tests use Testcontainers with real PostgreSQL and Redis containers.
+Docker must be running:
 
 ```powershell
 .\mvnw.cmd -B verify
 ```
 
-## Formatting
-
-Apply the project formatter with:
+Apply formatting with:
 
 ```powershell
 .\mvnw.cmd spotless:apply
 ```
 
-Formatting is checked during `verify`.
+CI runs verification and builds the Docker image without pushing it.
 
-## API documentation
+## Documentation
 
-When running with the `local` profile, API documentation is available at:
-
-- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
-
-These endpoints are enabled only for local and test profiles.
-
-## Documentation and CI
-
-- Project decisions and delivery documents are in the [`docs/`](docs/) folder.
-- CI runs `./mvnw -B verify` and builds the Docker image without pushing it on
-  pushes and pull requests targeting `main`.
+- [`docs/PRD.md`](docs/PRD.md): MVP requirements and deferred features
+- [`docs/Architecture.md`](docs/Architecture.md): MVP architecture and API shape
+- [`docs/Phases.md`](docs/Phases.md): five-phase delivery roadmap
+- [`docs/Rules.md`](docs/Rules.md): implementation and quality rules
+- [`docs/Memory.md`](docs/Memory.md): verified project state and next task
+- [`docs/checklist.md`](docs/checklist.md): MVP delivery checklist

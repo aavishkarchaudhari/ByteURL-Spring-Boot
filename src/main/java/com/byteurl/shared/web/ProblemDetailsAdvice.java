@@ -1,5 +1,6 @@
 package com.byteurl.shared.web;
 
+import com.byteurl.shared.BadRequestException;
 import com.byteurl.shared.ByteUrlException;
 import com.byteurl.shared.ConflictException;
 import com.byteurl.shared.ExternalServiceException;
@@ -30,6 +31,11 @@ public class ProblemDetailsAdvice {
     @ExceptionHandler(NotFoundException.class)
     ProblemDetail notFound(NotFoundException exception) {
         return known(exception, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    ProblemDetail badRequest(BadRequestException exception) {
+        return known(exception, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(ConflictException.class)

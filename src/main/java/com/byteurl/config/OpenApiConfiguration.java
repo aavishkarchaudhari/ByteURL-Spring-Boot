@@ -55,6 +55,9 @@ public class OpenApiConfiguration {
                         authorize ->
                                 authorize
                                         .requestMatchers(
+                                                "/api/v1/auth/register",
+                                                "/api/v1/auth/verify-email",
+                                                "/api/v1/auth/resend-verification",
                                                 "/v3/api-docs/**",
                                                 "/swagger-ui.html",
                                                 "/swagger-ui/**")

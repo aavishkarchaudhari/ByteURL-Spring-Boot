@@ -6,4 +6,20 @@
 		<Method name="doFilterInternal" />
 		<Bug pattern="HRS_REQUEST_PARAMETER_TO_HTTP_HEADER" />
 	</Match>
+	<Match>
+		<Class name="com.byteurl.notification.application.EmailServiceImpl" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
+	<Match>
+		<Class name="com.byteurl.notification.application.EmailTemplateRenderer" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
+	<Match>
+		<Class name="com.byteurl.identity.application.EmailVerificationService" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
+	<Match>
+		<Class name="com.byteurl.identity.application.RegistrationService" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
 </FindBugsFilter>

@@ -1,6 +1,8 @@
 springdoc:
   api-docs:
     enabled: true
+  swagger-ui:
+    enabled: true
 spring:
   mail:
     host: localhost
@@ -15,5 +17,3 @@ byteurl:
     from-address: test@byteurl.local
     from-name: ByteURL Test
     frontend-base-url: http://localhost:3000
-  swagger-ui:
-    enabled: true

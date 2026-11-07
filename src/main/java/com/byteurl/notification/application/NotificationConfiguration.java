@@ -4,6 +4,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 
@@ -11,6 +12,7 @@ import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 public class NotificationConfiguration {
 
     @Bean("emailHtmlTemplateEngine")
+    @Primary
     SpringTemplateEngine emailHtmlTemplateEngine() {
         var htmlResolver = new ClassLoaderTemplateResolver();
         htmlResolver.setPrefix("templates/email/");
