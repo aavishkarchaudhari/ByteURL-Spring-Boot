@@ -20,6 +20,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -30,9 +32,11 @@ class IdentityApiIntegrationTest extends IntegrationTest {
 
     @Autowired private MockMvc mockMvc;
     @Autowired private JdbcTemplate jdbcTemplate;
+    @Autowired private ObjectMapper objectMapper;
 
     @BeforeEach
     void clearUsers() {
+        jdbcTemplate.execute("delete from refresh_tokens");
         jdbcTemplate.execute("delete from email_verifications");
         jdbcTemplate.execute("delete from users");
     }
@@ -107,8 +111,28 @@ class IdentityApiIntegrationTest extends IntegrationTest {
                                     .GET()
                                     .build(),
                             HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() == 200 && response.body().contains("verify@example.com")) {
-                return response.body();
+            if (response.statusCode() == 200) {
+                JsonNode messages = objectMapper.readTree(response.body()).path("messages");
+                for (JsonNode summary : messages) {
+                    if (summary.toString().contains("verify@example.com")) {
+                        String id = summary.path("ID").asText(summary.path("id").asText());
+                        HttpResponse<String> detail =
+                                client.send(
+                                        HttpRequest.newBuilder(
+                                                        URI.create(
+                                                                "http://"
+                                                                        + MAILPIT.getHost()
+                                                                        + ":"
+                                                                        + MAILPIT.getMappedPort(
+                                                                                8025)
+                                                                        + "/api/v1/message/"
+                                                                        + id))
+                                                .GET()
+                                                .build(),
+                                        HttpResponse.BodyHandlers.ofString());
+                        return detail.body();
+                    }
+                }
             }
             Thread.sleep(100);
         }

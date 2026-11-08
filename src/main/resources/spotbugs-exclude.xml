@@ -22,4 +22,9 @@
 		<Class name="com.byteurl.identity.application.RegistrationService" />
 		<Bug pattern="EI_EXPOSE_REP2" />
 	</Match>
+	<!-- UserRepository is an injected Spring Data collaborator, not caller-owned mutable data. -->
+	<Match>
+		<Class name="com.byteurl.identity.application.AuthenticationService" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
 </FindBugsFilter>

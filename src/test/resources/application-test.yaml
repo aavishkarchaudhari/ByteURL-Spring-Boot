@@ -13,6 +13,12 @@ spring:
       "[mail.smtp.writetimeout]": 1000
 
 byteurl:
+  security:
+    jwt:
+      secret: test-only-byteurl-jwt-secret-32-bytes-minimum
+      issuer: https://byteurl.test
+    cors:
+      allowed-origins: http://localhost:3000
   notification:
     from-address: test@byteurl.local
     from-name: ByteURL Test

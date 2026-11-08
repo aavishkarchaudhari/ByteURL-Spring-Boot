@@ -11,13 +11,11 @@ import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.util.List;
 import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration(proxyBeanMethods = false)
 public class OpenApiConfiguration {
@@ -36,35 +34,53 @@ public class OpenApiConfiguration {
                 .components(
                         new Components()
                                 .addSchemas(PROBLEM_DETAILS_SCHEMA, problemDetailsSchema())
-                                .addResponses("BadRequest", problemResponse("Bad Request"))
-                                .addResponses("Unauthorized", problemResponse("Unauthorized"))
-                                .addResponses("Forbidden", problemResponse("Forbidden"))
-                                .addResponses("NotFound", problemResponse("Not Found"))
-                                .addResponses("Conflict", problemResponse("Conflict"))
+                                .addSecuritySchemes(
+                                        "bearerAuth",
+                                        new SecurityScheme()
+                                                .type(SecurityScheme.Type.HTTP)
+                                                .scheme("bearer")
+                                                .bearerFormat("JWT"))
                                 .addResponses(
-                                        "TooManyRequests", problemResponse("Too Many Requests"))
+                                        "EmailNotVerified",
+                                        problemResponse(
+                                                "Email not verified",
+                                                "AUTH_EMAIL_NOT_VERIFIED",
+                                                403))
+                                .addResponses(
+                                        "InvalidCredentials",
+                                        problemResponse(
+                                                "Invalid credentials",
+                                                "AUTH_INVALID_CREDENTIALS",
+                                                401))
+                                .addResponses(
+                                        "InvalidRefreshToken",
+                                        problemResponse(
+                                                "Invalid refresh token",
+                                                "AUTH_REFRESH_TOKEN_INVALID",
+                                                401))
+                                .addResponses(
+                                        "BadRequest",
+                                        problemResponse(
+                                                "Bad Request", "REQUEST_VALIDATION_FAILED", 400))
+                                .addResponses(
+                                        "Unauthorized",
+                                        problemResponse(
+                                                "Unauthorized", "AUTH_UNAUTHENTICATED", 401))
+                                .addResponses(
+                                        "Forbidden",
+                                        problemResponse("Forbidden", "AUTH_FORBIDDEN", 403))
+                                .addResponses(
+                                        "NotFound",
+                                        problemResponse("Not Found", "ROUTE_NOT_FOUND", 404))
+                                .addResponses(
+                                        "Conflict", problemResponse("Conflict", "CONFLICT", 409))
+                                .addResponses(
+                                        "TooManyRequests",
+                                        problemResponse("Too Many Requests", "QUOTA_EXCEEDED", 429))
                                 .addResponses(
                                         "InternalServerError",
-                                        problemResponse("Internal Server Error")));
-    }
-
-    @Bean
-    @Profile({"local", "test"})
-    SecurityFilterChain localDocumentationSecurity(HttpSecurity http) throws Exception {
-        return http.authorizeHttpRequests(
-                        authorize ->
-                                authorize
-                                        .requestMatchers(
-                                                "/api/v1/auth/register",
-                                                "/api/v1/auth/verify-email",
-                                                "/api/v1/auth/resend-verification",
-                                                "/v3/api-docs/**",
-                                                "/swagger-ui.html",
-                                                "/swagger-ui/**")
-                                        .permitAll()
-                                        .anyRequest()
-                                        .authenticated())
-                .build();
+                                        problemResponse(
+                                                "Internal Server Error", "INTERNAL_ERROR", 500)));
     }
 
     private static Schema<?> problemDetailsSchema() {
@@ -112,7 +128,7 @@ public class OpenApiConfiguration {
                                                                         new StringSchema())))));
     }
 
-    private static ApiResponse problemResponse(String description) {
+    private static ApiResponse problemResponse(String description, String code, int status) {
         return new ApiResponse()
                 .description(description)
                 .content(
@@ -124,6 +140,15 @@ public class OpenApiConfiguration {
                                                         new Schema<>()
                                                                 .$ref(
                                                                         "#/components/schemas/"
-                                                                                + PROBLEM_DETAILS_SCHEMA))));
+                                                                                + PROBLEM_DETAILS_SCHEMA))
+                                                .example(
+                                                        Map.of(
+                                                                "type", "about:blank",
+                                                                "title", description,
+                                                                "status", status,
+                                                                "detail", description,
+                                                                "code", code,
+                                                                "correlationId",
+                                                                        "3d0e1d7d-54eb-4af8-b07c-41c7421ca618"))));
     }
 }

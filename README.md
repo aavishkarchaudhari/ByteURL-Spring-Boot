@@ -49,6 +49,14 @@ Copy-Item .env.example .env
 docker compose up -d
 ```
 
+Set `BYTEURL_JWT_SECRET` to a real secret before starting the application. Generate one in PowerShell with:
+
+```powershell
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+
+The value must decode to at least 32 bytes. The `.env.example` value is fake and must not be used outside local setup.
+
 Run the application with the local profile:
 
 ```powershell
