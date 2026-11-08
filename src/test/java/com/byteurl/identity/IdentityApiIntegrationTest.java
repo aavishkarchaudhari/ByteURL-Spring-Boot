@@ -20,7 +20,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -117,10 +116,20 @@ class IdentityApiIntegrationTest extends IntegrationTest {
                 for (JsonNode summary : messages) {
                     if (summary.toString().contains("verify@example.com")) {
                         String id = summary.path("ID").asText(summary.path("id").asText());
-                        HttpResponse<String> detail = client.send(HttpRequest.newBuilder(
-                                        URI.create("http://" + MAILPIT.getHost() + ":" + MAILPIT.getMappedPort(8025)
-                                                + "/api/v1/message/" + id)).GET().build(),
-                                HttpResponse.BodyHandlers.ofString());
+                        HttpResponse<String> detail =
+                                client.send(
+                                        HttpRequest.newBuilder(
+                                                        URI.create(
+                                                                "http://"
+                                                                        + MAILPIT.getHost()
+                                                                        + ":"
+                                                                        + MAILPIT.getMappedPort(
+                                                                                8025)
+                                                                        + "/api/v1/message/"
+                                                                        + id))
+                                                .GET()
+                                                .build(),
+                                        HttpResponse.BodyHandlers.ofString());
                         return detail.body();
                     }
                 }

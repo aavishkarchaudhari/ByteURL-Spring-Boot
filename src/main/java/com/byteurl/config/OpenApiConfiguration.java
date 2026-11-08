@@ -34,21 +34,53 @@ public class OpenApiConfiguration {
                 .components(
                         new Components()
                                 .addSchemas(PROBLEM_DETAILS_SCHEMA, problemDetailsSchema())
-                                .addSecuritySchemes("bearerAuth", new SecurityScheme().type(SecurityScheme.Type.HTTP)
-                                        .scheme("bearer").bearerFormat("JWT"))
-                                .addResponses("EmailNotVerified", problemResponse("Email not verified", "AUTH_EMAIL_NOT_VERIFIED", 403))
-                                .addResponses("InvalidCredentials", problemResponse("Invalid credentials", "AUTH_INVALID_CREDENTIALS", 401))
-                                .addResponses("InvalidRefreshToken", problemResponse("Invalid refresh token", "AUTH_REFRESH_TOKEN_INVALID", 401))
-                                .addResponses("BadRequest", problemResponse("Bad Request", "REQUEST_VALIDATION_FAILED", 400))
-                                .addResponses("Unauthorized", problemResponse("Unauthorized", "AUTH_UNAUTHENTICATED", 401))
-                                .addResponses("Forbidden", problemResponse("Forbidden", "AUTH_FORBIDDEN", 403))
-                                .addResponses("NotFound", problemResponse("Not Found", "ROUTE_NOT_FOUND", 404))
-                                .addResponses("Conflict", problemResponse("Conflict", "CONFLICT", 409))
+                                .addSecuritySchemes(
+                                        "bearerAuth",
+                                        new SecurityScheme()
+                                                .type(SecurityScheme.Type.HTTP)
+                                                .scheme("bearer")
+                                                .bearerFormat("JWT"))
                                 .addResponses(
-                                        "TooManyRequests", problemResponse("Too Many Requests", "QUOTA_EXCEEDED", 429))
+                                        "EmailNotVerified",
+                                        problemResponse(
+                                                "Email not verified",
+                                                "AUTH_EMAIL_NOT_VERIFIED",
+                                                403))
+                                .addResponses(
+                                        "InvalidCredentials",
+                                        problemResponse(
+                                                "Invalid credentials",
+                                                "AUTH_INVALID_CREDENTIALS",
+                                                401))
+                                .addResponses(
+                                        "InvalidRefreshToken",
+                                        problemResponse(
+                                                "Invalid refresh token",
+                                                "AUTH_REFRESH_TOKEN_INVALID",
+                                                401))
+                                .addResponses(
+                                        "BadRequest",
+                                        problemResponse(
+                                                "Bad Request", "REQUEST_VALIDATION_FAILED", 400))
+                                .addResponses(
+                                        "Unauthorized",
+                                        problemResponse(
+                                                "Unauthorized", "AUTH_UNAUTHENTICATED", 401))
+                                .addResponses(
+                                        "Forbidden",
+                                        problemResponse("Forbidden", "AUTH_FORBIDDEN", 403))
+                                .addResponses(
+                                        "NotFound",
+                                        problemResponse("Not Found", "ROUTE_NOT_FOUND", 404))
+                                .addResponses(
+                                        "Conflict", problemResponse("Conflict", "CONFLICT", 409))
+                                .addResponses(
+                                        "TooManyRequests",
+                                        problemResponse("Too Many Requests", "QUOTA_EXCEEDED", 429))
                                 .addResponses(
                                         "InternalServerError",
-                                        problemResponse("Internal Server Error", "INTERNAL_ERROR", 500)));
+                                        problemResponse(
+                                                "Internal Server Error", "INTERNAL_ERROR", 500)));
     }
 
     private static Schema<?> problemDetailsSchema() {
@@ -116,6 +148,7 @@ public class OpenApiConfiguration {
                                                                 "status", status,
                                                                 "detail", description,
                                                                 "code", code,
-                                                                "correlationId", "3d0e1d7d-54eb-4af8-b07c-41c7421ca618"))));
+                                                                "correlationId",
+                                                                        "3d0e1d7d-54eb-4af8-b07c-41c7421ca618"))));
     }
 }

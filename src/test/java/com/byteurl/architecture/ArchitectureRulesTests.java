@@ -48,8 +48,28 @@ class ArchitectureRulesTests {
     }
 
     @Test
-    void usesJakartaAndNotJavax() {
-        noClasses().should().dependOnClassesThat().resideInAnyPackage("javax..").check(classes);
+    void usesJakartaForLegacyJavaEePackages() {
+        // javax.crypto is a JDK package; this rule targets APIs moved from Java EE to Jakarta EE.
+        noClasses()
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                        "javax.activation..",
+                        "javax.annotation..",
+                        "javax.ejb..",
+                        "javax.enterprise..",
+                        "javax.inject..",
+                        "javax.jms..",
+                        "javax.mail..",
+                        "javax.persistence..",
+                        "javax.resource..",
+                        "javax.servlet..",
+                        "javax.transaction..",
+                        "javax.validation..",
+                        "javax.xml.bind..",
+                        "javax.xml.soap..",
+                        "javax.xml.ws..")
+                .check(classes);
     }
 
     @Test

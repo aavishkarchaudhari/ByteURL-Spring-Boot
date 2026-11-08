@@ -1,5 +1,6 @@
 package com.byteurl.identity.application;
 
+import com.byteurl.identity.SecurityProperties;
 import com.byteurl.identity.persistence.RefreshTokenEntity;
 import com.byteurl.identity.persistence.RefreshTokenRepository;
 import java.nio.charset.StandardCharsets;
@@ -19,16 +20,25 @@ public class RefreshTokenService {
     private final SecurityProperties properties;
     private final Clock clock;
 
-    public RefreshTokenService(RefreshTokenRepository repository, SecurityProperties properties, Clock clock) {
-        this.repository = repository; this.properties = properties; this.clock = clock;
+    public RefreshTokenService(
+            RefreshTokenRepository repository, SecurityProperties properties, Clock clock) {
+        this.repository = repository;
+        this.properties = properties;
+        this.clock = clock;
     }
 
     @Transactional
     public String issue(UUID userId, String userAgent) {
         String raw = generate();
         Instant now = clock.instant();
-        repository.saveAndFlush(new RefreshTokenEntity(userId, UUID.randomUUID(), hash(raw), now,
-                now.plus(properties.jwt().refreshTokenTtl()), truncate(userAgent)));
+        repository.saveAndFlush(
+                new RefreshTokenEntity(
+                        userId,
+                        UUID.randomUUID(),
+                        hash(raw),
+                        now,
+                        now.plus(properties.jwt().refreshTokenTtl()),
+                        truncate(userAgent)));
         return raw;
     }
 
@@ -45,8 +55,15 @@ public class RefreshTokenService {
         }
         if (old.revokedAt() != null || !old.expiresAt().isAfter(now)) return Optional.empty();
         String replacement = generate();
-        RefreshTokenEntity next = repository.saveAndFlush(new RefreshTokenEntity(old.userId(), old.familyId(),
-                hash(replacement), now, now.plus(properties.jwt().refreshTokenTtl()), truncate(userAgent)));
+        RefreshTokenEntity next =
+                repository.saveAndFlush(
+                        new RefreshTokenEntity(
+                                old.userId(),
+                                old.familyId(),
+                                hash(replacement),
+                                now,
+                                now.plus(properties.jwt().refreshTokenTtl()),
+                                truncate(userAgent)));
         int consumed = repository.consume(oldHash, next.id(), now);
         if (consumed != 1) {
             repository.revokeFamily(old.familyId(), now);
@@ -58,18 +75,38 @@ public class RefreshTokenService {
     @Transactional
     public void logout(String raw) {
         if (raw == null || raw.isBlank()) return;
-        repository.findByTokenHash(hash(raw)).ifPresent(token -> repository.revokeFamily(token.familyId(), clock.instant()));
+        repository
+                .findByTokenHash(hash(raw))
+                .ifPresent(token -> repository.revokeFamily(token.familyId(), clock.instant()));
     }
 
     @Transactional
-    public void logoutAll(UUID userId) { repository.revokeAllForUser(userId, clock.instant()); }
-
-    static String generate() { byte[] bytes = new byte[32]; RANDOM.nextBytes(bytes); return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes); }
-    private static final SecureRandom RANDOM = new SecureRandom();
-    static String hash(String raw) {
-        try { return java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw.getBytes(StandardCharsets.UTF_8))); }
-        catch (java.security.NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
+    public void logoutAll(UUID userId) {
+        repository.revokeAllForUser(userId, clock.instant());
     }
-    private static String truncate(String value) { return value == null ? null : value.substring(0, Math.min(value.length(), 200)); }
+
+    static String generate() {
+        byte[] bytes = new byte[32];
+        RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    static String hash(String raw) {
+        try {
+            return java.util.HexFormat.of()
+                    .formatHex(
+                            MessageDigest.getInstance("SHA-256")
+                                    .digest(raw.getBytes(StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    private static String truncate(String value) {
+        return value == null ? null : value.substring(0, Math.min(value.length(), 200));
+    }
+
     public record Rotation(UUID userId, String refreshToken) {}
 }
