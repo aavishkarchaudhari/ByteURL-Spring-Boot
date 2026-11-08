@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/aavishkarchaudhari/ByteURL-Spring-Boot/actions/workflows/ci.yml/badge.svg)](https://github.com/aavishkarchaudhari/ByteURL-Spring-Boot/actions/workflows/ci.yml)
 
-**Status:** MVP foundation complete; authentication is the next implementation task.
+**Status:** MVP foundation and authentication are implemented; preparing a free-tier test deployment.
 
 ByteURL is an API-first URL shortener backend. The current MVP is a secure,
 maintainable modular monolith that supports user accounts, short-link
@@ -102,6 +102,7 @@ CI runs verification and builds the Docker image without pushing it.
 
 ## Documentation
 
+- [`docs/DEPLOY-RENDER.md`](docs/DEPLOY-RENDER.md): Render, Neon, and Key Value test deployment runbook
 - [`docs/PRD.md`](docs/PRD.md): MVP requirements and deferred features
 - [`docs/Architecture.md`](docs/Architecture.md): MVP architecture and API shape
 - [`docs/Phases.md`](docs/Phases.md): five-phase delivery roadmap

@@ -11,14 +11,16 @@ spring:
     hibernate:
       ddl-auto: validate
   mail:
-    host: ${SMTP_HOST}
-    port: ${SMTP_PORT}
-    username: ${SMTP_USERNAME}
-    password: ${SMTP_PASSWORD}
+    host: ${SPRING_MAIL_HOST:localhost}
+    port: ${SPRING_MAIL_PORT:1025}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
     properties:
       "[mail.smtp.connectiontimeout]": ${SMTP_CONNECTION_TIMEOUT:5000}
       "[mail.smtp.timeout]": ${SMTP_READ_TIMEOUT:5000}
       "[mail.smtp.writetimeout]": ${SMTP_WRITE_TIMEOUT:5000}
+      "[mail.smtp.auth]": ${SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH:false}
+      "[mail.smtp.starttls.enable]": ${SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE:false}
 
 management:
   endpoint:
@@ -34,7 +36,7 @@ springdoc:
   paths-to-match: /api/v1/**
 
 byteurl:
-  short-base-url: http://localhost:8080
+  short-base-url: ${BYTEURL_SHORT_BASE_URL:http://localhost:8080}
   workspace:
     frontend-base-url: ${BYTEURL_FRONTEND_BASE_URL}
   notification:

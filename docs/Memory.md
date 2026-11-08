@@ -94,10 +94,33 @@ Known authentication limitations:
   the newly issued token unusable. The frontend must serialize refresh calls.
 - The frontend keeps tokens in httpOnly cookies on its own server side.
 
-The next task is password reset. Full verification on 2026-11-08 ran 46 tests
-with 0 failures and 0 errors; Spotless passed and SpotBugs reported 0 findings.
-The workflow's Docker image build also passed. Docker-backed integration tests
-require Docker and Testcontainers.
+The next task is Render deployment readiness. Full verification on 2026-11-08
+ran 46 tests with 0 failures, 0 errors, and 0 skipped tests; Spotless passed
+and SpotBugs reported 0 findings. The production Docker image built
+successfully. Docker-backed integration tests require Docker and Testcontainers.
+
+Render deployment preparation (2026-11-08): the `prod` profile uses the direct
+Neon PostgreSQL endpoint with TLS, retries Flyway connections, limits Hikari to
+five connections with zero minimum idle, accepts Render's Redis URL, and limits
+liveness to Spring's liveness state. The Render Blueprint and deployment
+runbook are drafted. No credentials or real secrets are committed.
+
+Constrained Docker measurements against local Compose PostgreSQL 18.6, Redis,
+and Mailpit on Java 25.0.5: with 512 MiB and 0.25 CPU (without the proposed
+JVM options), Spring Boot startup took 164.1 seconds, steady memory was
+365.8 MiB, and the container was not OOM-killed. With 512 MiB and 0.1 CPU and
+`-XX:MaxRAMPercentage=60.0 -XX:+UseSerialGC -Xss512k
+-XX:MaxMetaspaceSize=128m -XX:TieredStopAtLevel=1`, startup took 193.2 seconds,
+memory was 365.3 MiB, and it was not OOM-killed. Liveness returned HTTP 200.
+The 0.1 CPU result exceeded the three-minute threshold, so local deployment
+verification stopped before registration/email and database-independent
+liveness checks. Do not treat the Render deployment as ready until startup is
+optimized or the CPU plan changes and the remaining checks pass.
+
+`mvn -B verify` passed locally on 2026-11-08 with 46 tests, no failures,
+errors, or skips; Spotless passed and SpotBugs found 0 issues. The Windows
+wrapper failed before Maven started with a PowerShell error, so installed
+Maven 3.9.12 was used. The Docker image build completed successfully.
 
 Verification emails are sent by an after-commit transaction synchronization.
 The raw token is deliberately not placed in a Spring Modulith event because the

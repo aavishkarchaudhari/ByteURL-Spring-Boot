@@ -39,4 +39,4 @@ USER spring:spring
 
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-Duser.timezone=UTC", "-jar", "application.jar"]
+ENTRYPOINT ["java", "-Duser.timezone=UTC", "-jar", "application.jar"]

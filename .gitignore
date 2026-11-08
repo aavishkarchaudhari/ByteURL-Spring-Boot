@@ -40,5 +40,7 @@ build/
 GeoLite2*.mmdb
 logs/
 
-# Docs
-docs/
+# Keep planning docs local, while versioning the deployment runbook and project memory.
+docs/*
+!docs/Memory.md
+!docs/DEPLOY-RENDER.md
