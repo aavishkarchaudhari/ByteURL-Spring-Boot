@@ -41,6 +41,14 @@ byteurl:
     from-address: ${BYTEURL_EMAIL_FROM}
     from-name: ${BYTEURL_EMAIL_FROM_NAME}
     frontend-base-url: ${BYTEURL_FRONTEND_BASE_URL}
+  security:
+    jwt:
+      secret: ${BYTEURL_JWT_SECRET:}
+      issuer: ${BYTEURL_JWT_ISSUER:https://byteurl.local}
+      access-token-ttl: ${BYTEURL_ACCESS_TOKEN_TTL:15m}
+      refresh-token-ttl: ${BYTEURL_REFRESH_TOKEN_TTL:30d}
+    cors:
+      allowed-origins: ${BYTEURL_CORS_ALLOWED_ORIGINS:http://localhost:3000}
 
 logging:
   structured:

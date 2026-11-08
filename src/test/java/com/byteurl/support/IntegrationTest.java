@@ -29,6 +29,8 @@ public abstract class IntegrationTest {
 
     @DynamicPropertySource
     static void registerContainerProperties(DynamicPropertyRegistry registry) {
+        registry.add("byteurl.security.jwt.secret", () -> "test-only-byteurl-jwt-secret-32-bytes-minimum");
+        registry.add("byteurl.security.jwt.issuer", () -> "https://byteurl.test");
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);

@@ -108,9 +108,13 @@ public class RegistrationController {
     }
 
     record RegisterRequest(
-            @NotBlank @Email String email, @NotBlank @Size(min = 10, max = 128) String password) {}
+            @NotBlank @Email String email, @NotBlank @Size(min = 10, max = 128) String password) {
+        @Override public String toString() { return "RegisterRequest[email=" + email + ", password=<redacted>]"; }
+    }
 
-    record VerifyEmailRequest(@NotBlank String token) {}
+    record VerifyEmailRequest(@NotBlank String token) {
+        @Override public String toString() { return "VerifyEmailRequest[token=<redacted>]"; }
+    }
 
     record ResendVerificationRequest(@NotBlank @Email String email) {}
 }
