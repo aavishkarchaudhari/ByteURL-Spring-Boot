@@ -27,4 +27,13 @@
 		<Class name="com.byteurl.identity.application.AuthenticationService" />
 		<Bug pattern="EI_EXPOSE_REP2" />
 	</Match>
+	<!-- These fields are constructor-injected Spring collaborators, not caller-owned mutable data. -->
+	<Match>
+		<Class name="com.byteurl.identity.application.PasswordResetService" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
+	<Match>
+		<Class name="com.byteurl.shared.rate_limit.RateLimiter" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
 </FindBugsFilter>

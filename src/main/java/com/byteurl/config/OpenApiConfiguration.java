@@ -59,6 +59,12 @@ public class OpenApiConfiguration {
                                                 "AUTH_REFRESH_TOKEN_INVALID",
                                                 401))
                                 .addResponses(
+                                        "InvalidPasswordResetToken",
+                                        problemResponse(
+                                                "Invalid password reset token or invalid request fields",
+                                                "AUTH_RESET_TOKEN_INVALID",
+                                                400))
+                                .addResponses(
                                         "BadRequest",
                                         problemResponse(
                                                 "Bad Request", "REQUEST_VALIDATION_FAILED", 400))
@@ -77,6 +83,23 @@ public class OpenApiConfiguration {
                                 .addResponses(
                                         "TooManyRequests",
                                         problemResponse("Too Many Requests", "QUOTA_EXCEEDED", 429))
+                                .addResponses(
+                                        "AuthRateLimited",
+                                        problemResponse(
+                                                        "Authentication rate limit exceeded",
+                                                        "AUTH_RATE_LIMITED",
+                                                        429)
+                                                .headers(
+                                                        Map.of(
+                                                                "Retry-After",
+                                                                new io.swagger.v3.oas.models.headers
+                                                                                .Header()
+                                                                        .description(
+                                                                                "Seconds to wait before retrying.")
+                                                                        .schema(
+                                                                                new IntegerSchema()
+                                                                                        .format(
+                                                                                                "int64")))))
                                 .addResponses(
                                         "InternalServerError",
                                         problemResponse(

@@ -284,8 +284,11 @@ class IdentityAuthApiIntegrationTest extends IntegrationTest {
                         .getTokenValue();
         assertProblem401(
                 mockMvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + expired)));
+        int signatureStart = valid.lastIndexOf('.') + 1;
         String tampered =
-                valid.substring(0, valid.length() - 1) + (valid.endsWith("a") ? "b" : "a");
+                valid.substring(0, signatureStart)
+                        + (valid.charAt(signatureStart) == 'a' ? 'b' : 'a')
+                        + valid.substring(signatureStart + 1);
         assertProblem401(
                 mockMvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + tampered)));
     }

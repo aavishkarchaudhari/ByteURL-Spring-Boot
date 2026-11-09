@@ -17,14 +17,6 @@ public abstract class IntegrationTest {
         POSTGRES.start();
         REDIS.start();
         MAILPIT.start();
-        Runtime.getRuntime()
-                .addShutdownHook(
-                        new Thread(
-                                () -> {
-                                    POSTGRES.stop();
-                                    REDIS.stop();
-                                    MAILPIT.stop();
-                                }));
     }
 
     @DynamicPropertySource

@@ -36,6 +36,17 @@ springdoc:
   paths-to-match: /api/v1/**
 
 byteurl:
+  ratelimit:
+    policies:
+      login-ip: {capacity: 20, refill-tokens: 20, refill-period: 1m}
+      login-email: {capacity: 10, refill-tokens: 10, refill-period: 15m}
+      register-ip: {capacity: 10, refill-tokens: 10, refill-period: 1h}
+      resend-verification-ip: {capacity: 5, refill-tokens: 5, refill-period: 15m}
+      verify-email-ip: {capacity: 20, refill-tokens: 20, refill-period: 1h}
+      refresh-ip: {capacity: 60, refill-tokens: 60, refill-period: 1m}
+      forgot-password-ip: {capacity: 5, refill-tokens: 5, refill-period: 1h}
+      forgot-password-email: {capacity: 5, refill-tokens: 5, refill-period: 1h}
+      reset-password-ip: {capacity: 10, refill-tokens: 10, refill-period: 15m}
   short-base-url: ${BYTEURL_SHORT_BASE_URL:http://localhost:8080}
   workspace:
     frontend-base-url: ${BYTEURL_FRONTEND_BASE_URL}

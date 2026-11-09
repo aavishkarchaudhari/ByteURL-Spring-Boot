@@ -8,6 +8,7 @@ import com.byteurl.shared.ForbiddenException;
 import com.byteurl.shared.NotFoundException;
 import com.byteurl.shared.QuotaExceededException;
 import com.byteurl.shared.ValidationException;
+import com.byteurl.shared.rate_limit.RateLimitExceededException;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -15,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.ErrorResponseException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -56,6 +58,19 @@ public class ProblemDetailsAdvice {
     @ExceptionHandler(QuotaExceededException.class)
     ProblemDetail quota(QuotaExceededException exception) {
         return known(exception, HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    ResponseEntity<ProblemDetail> rateLimited(RateLimitExceededException exception) {
+        ProblemDetail problem =
+                problem(
+                        HttpStatus.TOO_MANY_REQUESTS,
+                        "AUTH_RATE_LIMITED",
+                        "Too many requests. Please retry later.");
+        long seconds = Math.max(1, (exception.retryAfter().toMillis() + 999) / 1000);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", Long.toString(seconds))
+                .body(problem);
     }
 
     @ExceptionHandler(ExternalServiceException.class)

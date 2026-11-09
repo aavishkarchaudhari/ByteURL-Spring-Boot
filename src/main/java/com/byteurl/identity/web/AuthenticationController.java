@@ -1,6 +1,7 @@
 package com.byteurl.identity.web;
 
 import com.byteurl.identity.application.AuthenticationService;
+import com.byteurl.shared.rate_limit.RateLimiter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -32,9 +33,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1")
 public class AuthenticationController {
     private final AuthenticationService authentication;
+    private final RateLimiter rateLimiter;
 
-    public AuthenticationController(AuthenticationService authentication) {
+    public AuthenticationController(AuthenticationService authentication, RateLimiter rateLimiter) {
         this.authentication = authentication;
+        this.rateLimiter = rateLimiter;
     }
 
     @PostMapping("/auth/login")
@@ -51,7 +54,8 @@ public class AuthenticationController {
                                                 value =
                                                         "{\"accessToken\":\"eyJ...\",\"tokenType\":\"Bearer\",\"expiresIn\":900,\"refreshToken\":\"opaque-token\"}"))),
         @ApiResponse(responseCode = "401", ref = "#/components/responses/InvalidCredentials"),
-        @ApiResponse(responseCode = "403", ref = "#/components/responses/EmailNotVerified")
+        @ApiResponse(responseCode = "403", ref = "#/components/responses/EmailNotVerified"),
+        @ApiResponse(responseCode = "429", ref = "#/components/responses/AuthRateLimited")
     })
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -64,6 +68,8 @@ public class AuthenticationController {
                                                     "{\"email\":\"user@example.com\",\"password\":\"correct horse battery\"}")))
     public ResponseEntity<?> login(
             @Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        rateLimiter.check("login-ip", http.getRemoteAddr());
+        rateLimiter.check("login-email", request.email().trim().toLowerCase(java.util.Locale.ROOT));
         var result =
                 authentication.login(
                         request.email(), request.password(), http.getHeader("User-Agent"));
@@ -91,7 +97,8 @@ public class AuthenticationController {
     @Operation(summary = "Rotate a refresh token")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Token rotated"),
-        @ApiResponse(responseCode = "401", ref = "#/components/responses/InvalidRefreshToken")
+        @ApiResponse(responseCode = "401", ref = "#/components/responses/InvalidRefreshToken"),
+        @ApiResponse(responseCode = "429", ref = "#/components/responses/AuthRateLimited")
     })
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -102,6 +109,7 @@ public class AuthenticationController {
                                     @ExampleObject(value = "{\"refreshToken\":\"opaque-token\"}")))
     public ResponseEntity<?> refresh(
             @Valid @RequestBody RefreshRequest request, HttpServletRequest http) {
+        rateLimiter.check("refresh-ip", http.getRemoteAddr());
         return authentication
                 .refresh(request.refreshToken(), http.getHeader("User-Agent"))
                 .<ResponseEntity<?>>map(

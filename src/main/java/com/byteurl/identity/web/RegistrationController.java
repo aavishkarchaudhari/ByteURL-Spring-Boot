@@ -2,6 +2,7 @@ package com.byteurl.identity.web;
 
 import com.byteurl.identity.application.EmailVerificationService;
 import com.byteurl.identity.application.RegistrationService;
+import com.byteurl.shared.rate_limit.RateLimiter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -24,11 +25,15 @@ public class RegistrationController {
 
     private final RegistrationService registrationService;
     private final EmailVerificationService verificationService;
+    private final RateLimiter rateLimiter;
 
     public RegistrationController(
-            RegistrationService registrationService, EmailVerificationService verificationService) {
+            RegistrationService registrationService,
+            EmailVerificationService verificationService,
+            RateLimiter rateLimiter) {
         this.registrationService = registrationService;
         this.verificationService = verificationService;
+        this.rateLimiter = rateLimiter;
     }
 
     @PostMapping("/verify-email")
@@ -45,7 +50,8 @@ public class RegistrationController {
                                 examples =
                                         @ExampleObject(
                                                 value =
-                                                        "{\"code\":\"AUTH_VERIFICATION_TOKEN_INVALID\",\"detail\":\"Verification token is invalid.\"}")))
+                                                        "{\"code\":\"AUTH_VERIFICATION_TOKEN_INVALID\",\"detail\":\"Verification token is invalid.\"}"))),
+        @ApiResponse(responseCode = "429", ref = "#/components/responses/AuthRateLimited")
     })
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -53,7 +59,10 @@ public class RegistrationController {
                     @Content(
                             mediaType = "application/json",
                             examples = @ExampleObject(value = "{\"token\":\"base64url-token\"}")))
-    ResponseEntity<Void> verify(@Valid @RequestBody VerifyEmailRequest request) {
+    ResponseEntity<Void> verify(
+            @Valid @RequestBody VerifyEmailRequest request,
+            jakarta.servlet.http.HttpServletRequest http) {
+        rateLimiter.check("verify-email-ip", http.getRemoteAddr());
         verificationService.verify(request.token());
         return ResponseEntity.noContent().build();
     }
@@ -68,7 +77,8 @@ public class RegistrationController {
                 content =
                         @Content(
                                 mediaType = "application/problem+json",
-                                schema = @Schema(ref = "#/components/schemas/ProblemDetails")))
+                                schema = @Schema(ref = "#/components/schemas/ProblemDetails"))),
+        @ApiResponse(responseCode = "429", ref = "#/components/responses/AuthRateLimited")
     })
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -76,7 +86,10 @@ public class RegistrationController {
                     @Content(
                             mediaType = "application/json",
                             examples = @ExampleObject(value = "{\"email\":\"user@example.com\"}")))
-    ResponseEntity<Void> resend(@Valid @RequestBody ResendVerificationRequest request) {
+    ResponseEntity<Void> resend(
+            @Valid @RequestBody ResendVerificationRequest request,
+            jakarta.servlet.http.HttpServletRequest http) {
+        rateLimiter.check("resend-verification-ip", http.getRemoteAddr());
         registrationService.resendVerification(request.email());
         return ResponseEntity.accepted().build();
     }
@@ -91,7 +104,8 @@ public class RegistrationController {
                 content =
                         @Content(
                                 mediaType = "application/problem+json",
-                                schema = @Schema(ref = "#/components/schemas/ProblemDetails")))
+                                schema = @Schema(ref = "#/components/schemas/ProblemDetails"))),
+        @ApiResponse(responseCode = "429", ref = "#/components/responses/AuthRateLimited")
     })
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -102,7 +116,10 @@ public class RegistrationController {
                                     @ExampleObject(
                                             value =
                                                     "{\"email\":\"user@example.com\",\"password\":\"correct horse battery\"}")))
-    ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request) {
+    ResponseEntity<Void> register(
+            @Valid @RequestBody RegisterRequest request,
+            jakarta.servlet.http.HttpServletRequest http) {
+        rateLimiter.check("register-ip", http.getRemoteAddr());
         registrationService.register(request.email(), request.password());
         return ResponseEntity.accepted().build();
     }

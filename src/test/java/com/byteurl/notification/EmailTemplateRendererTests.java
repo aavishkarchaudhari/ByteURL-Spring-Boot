@@ -28,6 +28,7 @@ class EmailTemplateRendererTests {
             renderer = context.getBean(EmailTemplateRenderer.class);
             assertRendered(EmailTemplate.VERIFY_EMAIL);
             assertRendered(EmailTemplate.PASSWORD_RESET);
+            assertPasswordChangedRendered();
         }
     }
 
@@ -67,5 +68,20 @@ class EmailTemplateRendererTests {
                                 Map.of("name", "Ada", "token", "abc")));
         assertThat(result.html()).contains("ByteURL", "http://localhost:3000");
         assertThat(result.text()).contains("ByteURL", "http://localhost:3000");
+    }
+
+    private void assertPasswordChangedRendered() {
+        var result =
+                renderer.render(
+                        new EmailMessage(
+                                "user@example.com",
+                                EmailTemplate.PASSWORD_CHANGED,
+                                Map.of("changedAt", "2026-11-09T12:00:00Z")));
+        assertThat(result.html())
+                .contains("password was changed", "2026-11-09T12:00:00Z", "If this was not you")
+                .doesNotContain("href=", "http://localhost:3000");
+        assertThat(result.text())
+                .contains("password was changed", "2026-11-09T12:00:00Z", "If this was not you")
+                .doesNotContain("http://localhost:3000");
     }
 }

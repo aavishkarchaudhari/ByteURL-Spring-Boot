@@ -28,12 +28,15 @@ public class EmailTemplateRenderer {
 
     public RenderedEmail render(EmailMessage message) {
         Map<String, Object> variables = new HashMap<>(message.variables());
-        String token = String.valueOf(variables.getOrDefault("token", ""));
-        String path =
-                message.template() == EmailTemplate.VERIFY_EMAIL
-                        ? "/verify-email?token="
-                        : "/reset-password?token=";
-        variables.put("actionLink", properties.frontendBaseUrl() + path + token);
+        if (message.template() == EmailTemplate.VERIFY_EMAIL
+                || message.template() == EmailTemplate.PASSWORD_RESET) {
+            String token = String.valueOf(variables.getOrDefault("token", ""));
+            String path =
+                    message.template() == EmailTemplate.VERIFY_EMAIL
+                            ? "/verify-email?token="
+                            : "/reset-password?token=";
+            variables.put("actionLink", properties.frontendBaseUrl() + path + token);
+        }
         Context context = new Context();
         context.setVariables(variables);
         return new RenderedEmail(

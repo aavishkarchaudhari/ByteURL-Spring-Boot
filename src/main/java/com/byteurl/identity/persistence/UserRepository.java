@@ -1,8 +1,10 @@
 package com.byteurl.identity.persistence;
 
+import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,6 +13,19 @@ import org.springframework.transaction.annotation.Transactional;
 public interface UserRepository extends JpaRepository<UserEntity, UUID> {
 
     Optional<UserEntity> findByEmail(String email);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(
+            "select u from UserEntity u where u.email = :email and u.status = com.byteurl.identity.UserStatus.ACTIVE")
+    Optional<UserEntity> findActiveByEmailForUpdate(@Param("email") String email);
+
+    @Modifying
+    @Query(
+            "update UserEntity u set u.passwordHash = :passwordHash, u.updatedAt = :updatedAt where u.id = :id")
+    int updatePasswordHash(
+            @Param("id") UUID id,
+            @Param("passwordHash") String passwordHash,
+            @Param("updatedAt") java.time.Instant updatedAt);
 
     @Modifying
     @Transactional

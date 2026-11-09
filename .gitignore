@@ -40,7 +40,5 @@ build/
 GeoLite2*.mmdb
 logs/
 
-# Keep planning docs local, while versioning the deployment runbook and project memory.
-docs/*
-!docs/Memory.md
-!docs/DEPLOY-RENDER.md
+# Keep project documentation local and out of GitHub.
+/docs/

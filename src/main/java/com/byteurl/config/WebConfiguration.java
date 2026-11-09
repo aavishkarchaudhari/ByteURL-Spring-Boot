@@ -30,7 +30,7 @@ public class WebConfiguration {
         configuration.setAllowedHeaders(
                 java.util.List.of(
                         HttpHeaders.ACCEPT, HttpHeaders.CONTENT_TYPE, HttpHeaders.AUTHORIZATION));
-        configuration.setExposedHeaders(java.util.List.of("X-Correlation-Id"));
+        configuration.setExposedHeaders(java.util.List.of("X-Correlation-Id", "Retry-After"));
         configuration.setAllowCredentials(false);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
