@@ -28,6 +28,8 @@ springdoc:
 
 byteurl:
   short-base-url: http://localhost:8080
+  link:
+    code-key: ${BYTEURL_LINK_CODE_KEY:Ynl0ZXVybC1sb2NhbC1kZXYta2V5LTEyMzQ1Njc4OTA=}
   workspace:
     frontend-base-url: http://localhost:3000
   notification:

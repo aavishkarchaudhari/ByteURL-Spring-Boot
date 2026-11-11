@@ -24,6 +24,9 @@ public abstract class IntegrationTest {
         registry.add(
                 "byteurl.security.jwt.secret",
                 () -> "test-only-byteurl-jwt-secret-32-bytes-minimum");
+        registry.add(
+                "byteurl.link.code-key",
+                () -> "Ynl0ZXVybC1maXhlZC10ZXN0LWtleS0wMDAwMDAwMDAwMDAwMDA=");
         registry.add("byteurl.security.jwt.issuer", () -> "https://byteurl.test");
         registry.add("byteurl.workspace.frontend-base-url", () -> "http://localhost:3000");
         registry.add("byteurl.notification.from-address", () -> "test@byteurl.local");

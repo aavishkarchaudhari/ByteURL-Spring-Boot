@@ -23,8 +23,9 @@ project; this repository provides the REST API contract it will consume.
   health checks, automated tests, CI, and Docker
 
 Custom aliases, workspaces, API keys, billing, advanced analytics, external
-safety providers, and organization administration are deferred. See
-[`docs/PRD.md`](docs/PRD.md).
+safety providers, and organization administration are deferred.
+
+Project documentation is kept locally and is not published in this repository.
 
 ## Technology
 
@@ -37,8 +38,8 @@ safety providers, and organization administration are deferred. See
 - SpotBugs 4.10.5.0
 - Eclipse Temurin `25-jdk` and `25-jre` container images
 
-Resolved versions and verification dates are recorded in
-[`docs/Memory.md`](docs/Memory.md).
+Resolved versions and verification dates are recorded in the local project
+documentation.
 
 ## Local development
 
@@ -56,6 +57,14 @@ Set `BYTEURL_JWT_SECRET` to a real secret before starting the application. Gener
 ```
 
 The value must decode to at least 32 bytes. The `.env.example` value is fake and must not be used outside local setup.
+
+Set `BYTEURL_LINK_CODE_KEY` to a base64-encoded random value of at least 16 bytes. Generate one in PowerShell with:
+
+```powershell
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+
+Keep this value unchanged after creating links; generated codes depend on it. The example value is fake and only for local setup.
 
 Run the application with the local profile:
 
@@ -99,13 +108,3 @@ Apply formatting with:
 ```
 
 CI runs verification and builds the Docker image without pushing it.
-
-## Documentation
-
-- [`docs/DEPLOY-RENDER.md`](docs/DEPLOY-RENDER.md): Render, Neon, and Key Value test deployment runbook
-- [`docs/PRD.md`](docs/PRD.md): MVP requirements and deferred features
-- [`docs/Architecture.md`](docs/Architecture.md): MVP architecture and API shape
-- [`docs/Phases.md`](docs/Phases.md): five-phase delivery roadmap
-- [`docs/Rules.md`](docs/Rules.md): implementation and quality rules
-- [`docs/Memory.md`](docs/Memory.md): verified project state and next task
-- [`docs/checklist.md`](docs/checklist.md): MVP delivery checklist

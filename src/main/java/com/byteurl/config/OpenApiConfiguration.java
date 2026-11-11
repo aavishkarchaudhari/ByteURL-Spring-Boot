@@ -81,6 +81,14 @@ public class OpenApiConfiguration {
                                 .addResponses(
                                         "Conflict", problemResponse("Conflict", "CONFLICT", 409))
                                 .addResponses(
+                                        "LinkLimitReached",
+                                        problemResponse(
+                                                "Link limit reached", "LINK_LIMIT_REACHED", 409))
+                                .addResponses(
+                                        "LinkUrlInvalid",
+                                        problemResponse(
+                                                "Invalid destination URL", "LINK_URL_INVALID", 400))
+                                .addResponses(
                                         "TooManyRequests",
                                         problemResponse("Too Many Requests", "QUOTA_EXCEEDED", 429))
                                 .addResponses(

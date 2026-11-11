@@ -53,7 +53,11 @@ class OpenApiDocumentationTest extends IntegrationTest {
         assertThat(components.get("responses").has("NotFound")).isTrue();
         assertThat(components.get("responses").has("Conflict")).isTrue();
         assertThat(components.get("responses").has("TooManyRequests")).isTrue();
+        assertThat(components.get("responses").has("LinkLimitReached")).isTrue();
+        assertThat(components.get("responses").has("LinkUrlInvalid")).isTrue();
         assertThat(components.get("responses").has("InternalServerError")).isTrue();
+        assertThat(document.at("/paths/~1api~1v1~1links/post").isObject()).isTrue();
+        assertThat(document.at("/paths/~1api~1v1~1links/get").isObject()).isTrue();
     }
 
     @Test

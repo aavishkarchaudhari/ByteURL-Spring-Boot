@@ -39,6 +39,8 @@ services:
           type: web
           name: byteurl-test-api
           envVarKey: RENDER_EXTERNAL_URL
+      - key: BYTEURL_LINK_CODE_KEY
+        sync: false
       - key: BYTEURL_CORS_ALLOWED_ORIGINS
         sync: false
       - key: BYTEURL_FRONTEND_BASE_URL

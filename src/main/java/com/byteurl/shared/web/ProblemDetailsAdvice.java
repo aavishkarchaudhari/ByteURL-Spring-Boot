@@ -37,7 +37,19 @@ public class ProblemDetailsAdvice {
 
     @ExceptionHandler(BadRequestException.class)
     ProblemDetail badRequest(BadRequestException exception) {
-        return known(exception, HttpStatus.BAD_REQUEST);
+        ProblemDetail problem = known(exception, HttpStatus.BAD_REQUEST);
+        if ("LINK_URL_INVALID".equals(exception.errorCode())) {
+            problem.setProperty(
+                    "fieldErrors",
+                    List.of(Map.of("field", "destinationUrl", "message", exception.getMessage())));
+        } else if ("LINK_FIELD_INVALID".equals(exception.errorCode())) {
+            String message = exception.getMessage();
+            int separator = message.indexOf(':');
+            String field = separator < 0 ? "request" : message.substring(0, separator);
+            String detail = separator < 0 ? message : message.substring(separator + 1).trim();
+            problem.setProperty("fieldErrors", List.of(Map.of("field", field, "message", detail)));
+        }
+        return problem;
     }
 
     @ExceptionHandler(ConflictException.class)

@@ -36,4 +36,9 @@
 		<Class name="com.byteurl.shared.rate_limit.RateLimiter" />
 		<Bug pattern="EI_EXPOSE_REP2" />
 	</Match>
+	<!-- LinkOperations is an injected Spring application port, not caller-owned mutable data. -->
+	<Match>
+		<Class name="com.byteurl.link.LinkController" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
 </FindBugsFilter>

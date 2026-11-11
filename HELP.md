@@ -28,5 +28,5 @@ Docker must be running because integration tests use Testcontainers:
 docker compose --profile app up --build -d
 ```
 
-See [`README.md`](README.md) and [`docs/`](docs/) for the current MVP scope,
-architecture, roadmap, and implementation status.
+See [`README.md`](README.md) for the current setup and verification steps.
+Project documentation is kept locally and is not published in this repository.

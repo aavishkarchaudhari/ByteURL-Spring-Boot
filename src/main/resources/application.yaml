@@ -47,7 +47,11 @@ byteurl:
       forgot-password-ip: {capacity: 5, refill-tokens: 5, refill-period: 1h}
       forgot-password-email: {capacity: 5, refill-tokens: 5, refill-period: 1h}
       reset-password-ip: {capacity: 10, refill-tokens: 10, refill-period: 15m}
+      link-mutation: {capacity: 60, refill-tokens: 60, refill-period: 1m}
   short-base-url: ${BYTEURL_SHORT_BASE_URL:http://localhost:8080}
+  link:
+    code-key: ${BYTEURL_LINK_CODE_KEY:}
+    max-per-user: 500
   workspace:
     frontend-base-url: ${BYTEURL_FRONTEND_BASE_URL}
   notification:
