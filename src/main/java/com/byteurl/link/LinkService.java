@@ -133,17 +133,11 @@ public class LinkService implements LinkOperations, LinkLookup {
             throw new BadRequestException("LINK_SORT_INVALID", "direction must be asc or desc");
         }
         LinkStatus parsedStatus = parseStatus(status);
-        String escaped =
-                q == null || q.isBlank()
-                        ? null
-                        : "%"
-                                + q.toLowerCase(Locale.ROOT)
-                                        .replace("!", "!!")
-                                        .replace("%", "!%")
-                                        .replace("_", "!_")
-                                + "%";
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, field));
-        Page<Link> found = repository.search(userId, parsedStatus, escaped, pageable);
+        Page<Link> found =
+                q == null || q.isBlank()
+                        ? repository.findOwned(userId, parsedStatus, pageable)
+                        : repository.search(userId, parsedStatus, escapeLikePattern(q), pageable);
         return new LinkDtos.PageResponse(
                 found.getContent().stream().map(this::toResponse).toList(),
                 found.getNumber(),
@@ -286,6 +280,15 @@ public class LinkService implements LinkOperations, LinkLookup {
         } catch (DateTimeParseException exception) {
             throw fieldError("expiresAt", "must be a future ISO-8601 UTC timestamp");
         }
+    }
+
+    static String escapeLikePattern(String query) {
+        return "%"
+                + query.toLowerCase(Locale.ROOT)
+                        .replace("\\", "\\\\")
+                        .replace("%", "\\%")
+                        .replace("_", "\\_")
+                + "%";
     }
 
     private static LinkStatus parseStatus(String value) {

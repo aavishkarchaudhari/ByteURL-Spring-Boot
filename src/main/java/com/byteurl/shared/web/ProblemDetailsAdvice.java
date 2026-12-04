@@ -23,6 +23,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
@@ -115,6 +116,19 @@ public class ProblemDetailsAdvice {
     ProblemDetail methodValidation() {
         return problem(
                 HttpStatus.BAD_REQUEST, "REQUEST_VALIDATION_FAILED", "Request validation failed.");
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ProblemDetail argumentTypeMismatch(MethodArgumentTypeMismatchException exception) {
+        ProblemDetail problem =
+                problem(
+                        HttpStatus.BAD_REQUEST,
+                        "REQUEST_VALIDATION_FAILED",
+                        "Request parameter is invalid.");
+        problem.setProperty(
+                "fieldErrors",
+                List.of(Map.of("field", exception.getName(), "message", "invalid value")));
+        return problem;
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

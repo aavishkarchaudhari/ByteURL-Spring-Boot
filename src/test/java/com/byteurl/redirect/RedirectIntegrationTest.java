@@ -169,7 +169,7 @@ class RedirectIntegrationTest extends IntegrationTest {
                 .andExpect(
                         result -> assertThat(result.getResponse().getStatus()).isBetween(200, 399));
         mvc.perform(get("/api/v1/links")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/v1/links?q=smoke").header("Authorization", "Bearer " + token))
+        mvc.perform(get("/api/v1/links").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk());
         mvc.perform(get("/favicon.ico")).andExpect(status().isNotFound());
         mvc.perform(get("/robots.txt")).andExpect(status().isNotFound());

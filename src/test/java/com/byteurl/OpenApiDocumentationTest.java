@@ -61,6 +61,12 @@ class OpenApiDocumentationTest extends IntegrationTest {
         assertThat(document.at("/paths/~1{code}/get/responses/302").isObject()).isTrue();
         assertThat(document.at("/paths/~1{code}/get/responses/404").isObject()).isTrue();
         assertThat(document.at("/paths/~1{code}/get/responses/410").isObject()).isTrue();
+        assertThat(document.at("/paths/~1api~1v1~1links~1{id}~1analytics~1totals/get").isObject())
+                .isTrue();
+        assertThat(document.at("/paths/~1api~1v1~1links~1{id}~1analytics~1history/get").isObject())
+                .isTrue();
+        assertThat(document.at("/paths/~1api~1v1~1links~1{id}~1analytics~1recent/get").isObject())
+                .isTrue();
     }
 
     @Test

@@ -84,6 +84,13 @@ byteurl:
       l1-max-size: 10000
       l2-ttl: 5m
       negative-ttl: 60s
+  analytics:
+    queue-capacity: 10000
+    batch-size: 500
+    flush-interval: 2s
+    retention-days: 365
+    retention-batch-size: 5000
+    retention-cron: "0 15 3 * * *"
   link:
     code-key: ${BYTEURL_LINK_CODE_KEY:}
     max-per-user: 500

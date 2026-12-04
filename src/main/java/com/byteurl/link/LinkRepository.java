@@ -21,9 +21,17 @@ public interface LinkRepository extends JpaRepository<Link, UUID> {
             """
             select l from Link l where l.userId = :userId and l.deletedAt is null
               and (:status is null or l.status = :status)
-              and (:query is null or lower(l.title) like lower(:query) escape '!'
-                   or lower(l.destinationUrl) like lower(:query) escape '!'
-                   or lower(l.code) like lower(:query) escape '!')
+            """)
+    Page<Link> findOwned(
+            @Param("userId") UUID userId, @Param("status") LinkStatus status, Pageable pageable);
+
+    @Query(
+            """
+            select l from Link l where l.userId = :userId and l.deletedAt is null
+              and (:status is null or l.status = :status)
+              and (lower(l.title) like :query escape '\\'
+                   or lower(l.destinationUrl) like :query escape '\\'
+                   or lower(l.code) like :query escape '\\')
             """)
     Page<Link> search(
             @Param("userId") UUID userId,

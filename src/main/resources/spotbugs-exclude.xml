@@ -50,4 +50,16 @@
 		<Class name="com.byteurl.redirect.RedirectService" />
 		<Bug pattern="EI_EXPOSE_REP2" />
 	</Match>
+	<Match>
+		<Class name="com.byteurl.analytics.AnalyticsRetentionJob" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
+	<Match>
+		<Class name="com.byteurl.analytics.AnalyticsService" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
+	<Match>
+		<Class name="com.byteurl.analytics.ClickIngestionService" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
 </FindBugsFilter>

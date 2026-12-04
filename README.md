@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/aavishkarchaudhari/ByteURL-Spring-Boot/actions/workflows/ci.yml/badge.svg)](https://github.com/aavishkarchaudhari/ByteURL-Spring-Boot/actions/workflows/ci.yml)
 
-**Status:** MVP foundation and authentication are implemented; preparing a free-tier test deployment.
+**Status:** MVP core (authentication, link management, cached redirects, and basic click analytics) is implemented locally; Phase 4 hardening and Render deployment verification remain.
 
 ByteURL is an API-first URL shortener backend. The current MVP is a secure,
 maintainable modular monolith that supports user accounts, short-link

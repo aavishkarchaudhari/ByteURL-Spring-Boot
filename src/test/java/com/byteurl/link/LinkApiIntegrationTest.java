@@ -188,6 +188,55 @@ class LinkApiIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void listsWithoutQueryWithBlankQueryAndEscapesLikeWildcardsLiterally() throws Exception {
+        create("https://example.com/100-pct", bearer(), "100% Real_Item");
+        create("https://example.com/other", bearer(), "RealXItem");
+
+        // Absent, empty, and whitespace-only q must skip the search predicate on real PostgreSQL.
+        for (String path :
+                new String[] {"/api/v1/links", "/api/v1/links?q=", "/api/v1/links?q=   "}) {
+            JsonNode all =
+                    json(
+                            mvc.perform(get(path).header("Authorization", bearer()))
+                                    .andExpect(status().isOk())
+                                    .andReturn());
+            assertThat(all.get("totalElements").asLong()).isEqualTo(2);
+        }
+
+        JsonNode literalPercent =
+                json(
+                        mvc.perform(
+                                        get("/api/v1/links")
+                                                .param("q", "100%")
+                                                .header("Authorization", bearer()))
+                                .andExpect(status().isOk())
+                                .andReturn());
+        assertThat(literalPercent.get("totalElements").asLong()).isEqualTo(1);
+        assertThat(literalPercent.at("/content/0/title").asText()).isEqualTo("100% Real_Item");
+
+        JsonNode literalUnderscore =
+                json(
+                        mvc.perform(
+                                        get("/api/v1/links")
+                                                .param("q", "Real_Item")
+                                                .header("Authorization", bearer()))
+                                .andExpect(status().isOk())
+                                .andReturn());
+        assertThat(literalUnderscore.get("totalElements").asLong()).isEqualTo(1);
+        assertThat(literalUnderscore.at("/content/0/title").asText()).isEqualTo("100% Real_Item");
+
+        JsonNode literalBackslash =
+                json(
+                        mvc.perform(
+                                        get("/api/v1/links")
+                                                .param("q", "\\")
+                                                .header("Authorization", bearer()))
+                                .andExpect(status().isOk())
+                                .andReturn());
+        assertThat(literalBackslash.get("totalElements").asLong()).isZero();
+    }
+
+    @Test
     void softDeletedCodesStayReservedAndFiftyConcurrentCreatesAreUnique() throws Exception {
         JsonNode first = create("https://example.com/first", bearer());
         String deletedCode = first.get("code").asText();
