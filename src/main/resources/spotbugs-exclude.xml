@@ -41,4 +41,13 @@
 		<Class name="com.byteurl.link.LinkController" />
 		<Bug pattern="EI_EXPOSE_REP2" />
 	</Match>
+	<!-- Constructor-injected Spring collaborators, not caller-owned mutable data. -->
+	<Match>
+		<Class name="com.byteurl.redirect.RedirectCache" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
+	<Match>
+		<Class name="com.byteurl.redirect.RedirectService" />
+		<Bug pattern="EI_EXPOSE_REP2" />
+	</Match>
 </FindBugsFilter>

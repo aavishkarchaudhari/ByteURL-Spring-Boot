@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface LinkRepository extends JpaRepository<Link, UUID> {
+    Optional<Link> findByCode(String code);
+
     Optional<Link> findByIdAndUserIdAndDeletedAtIsNull(UUID id, UUID userId);
 
     Optional<Link> findByIdAndUserId(UUID id, UUID userId);

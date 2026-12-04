@@ -58,6 +58,9 @@ class OpenApiDocumentationTest extends IntegrationTest {
         assertThat(components.get("responses").has("InternalServerError")).isTrue();
         assertThat(document.at("/paths/~1api~1v1~1links/post").isObject()).isTrue();
         assertThat(document.at("/paths/~1api~1v1~1links/get").isObject()).isTrue();
+        assertThat(document.at("/paths/~1{code}/get/responses/302").isObject()).isTrue();
+        assertThat(document.at("/paths/~1{code}/get/responses/404").isObject()).isTrue();
+        assertThat(document.at("/paths/~1{code}/get/responses/410").isObject()).isTrue();
     }
 
     @Test

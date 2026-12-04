@@ -57,6 +57,7 @@ public class IdentitySecurityConfiguration {
                 // Bearer tokens are sent in the Authorization header; this API does not
                 // authenticate with cookies.
                 .csrf(csrf -> csrf.disable())
+                .logout(logout -> logout.disable())
                 .cors(Customizer.withDefaults())
                 .sessionManagement(
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -85,6 +86,10 @@ public class IdentitySecurityConfiguration {
                                                 "/v3/api-docs/**",
                                                 "/swagger-ui.html",
                                                 "/swagger-ui/**")
+                                        .permitAll()
+                                        .requestMatchers(HttpMethod.GET, "/*")
+                                        .permitAll()
+                                        .requestMatchers(HttpMethod.HEAD, "/*")
                                         .permitAll()
                                         .anyRequest()
                                         .authenticated())

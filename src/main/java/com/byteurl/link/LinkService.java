@@ -3,12 +3,15 @@ package com.byteurl.link;
 import com.byteurl.shared.BadRequestException;
 import com.byteurl.shared.ConflictException;
 import com.byteurl.shared.NotFoundException;
+import com.byteurl.shared.ReservedWordsProperties;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -18,16 +21,22 @@ import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 
 @Service
-public class LinkService implements LinkOperations {
+public class LinkService implements LinkOperations, LinkLookup {
     private static final int CODE_RETRIES = 5;
+    private static final int RESERVED_RETRIES = 20;
     private final LinkRepository repository;
     private final ShortCodeGenerator codeGenerator;
     private final UrlNormalizer urlNormalizer;
     private final LinkProperties properties;
+    private final ReservedWordsProperties reservedWords;
+    private final ApplicationEventPublisher events;
     private final String shortBaseUrl;
     private final Clock clock;
     private final JdbcOperations jdbc;
@@ -38,6 +47,8 @@ public class LinkService implements LinkOperations {
             ShortCodeGenerator codeGenerator,
             UrlNormalizer urlNormalizer,
             LinkProperties properties,
+            ReservedWordsProperties reservedWords,
+            ApplicationEventPublisher events,
             @Value("${byteurl.short-base-url}") String shortBaseUrl,
             Clock clock,
             JdbcOperations jdbc,
@@ -46,6 +57,8 @@ public class LinkService implements LinkOperations {
         this.codeGenerator = codeGenerator;
         this.urlNormalizer = urlNormalizer;
         this.properties = properties;
+        this.reservedWords = reservedWords;
+        this.events = events;
         this.shortBaseUrl = shortBaseUrl.replaceAll("/+$", "");
         this.clock = clock;
         this.jdbc = jdbc;
@@ -73,12 +86,14 @@ public class LinkService implements LinkOperations {
                                     Link entity =
                                             new Link(
                                                     userId,
-                                                    codeGenerator.nextCode(),
+                                                    nextNonReservedCode(),
                                                     destination,
                                                     request.title(),
                                                     expiry,
                                                     now);
-                                    return repository.saveAndFlush(entity);
+                                    Link saved = repository.saveAndFlush(entity);
+                                    publishAfterCommit(saved.code());
+                                    return saved;
                                 });
                 return toResponse(link);
             } catch (DataIntegrityViolationException exception) {
@@ -141,6 +156,23 @@ public class LinkService implements LinkOperations {
         return toResponse(findOwned(userId, id));
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<ResolvedLink> findByCode(String code) {
+        return repository
+                .findByCode(code)
+                .map(
+                        link ->
+                                new ResolvedLink(
+                                        link.id(),
+                                        link.code(),
+                                        link.destinationUrl(),
+                                        link.status(),
+                                        link.expiresAt(),
+                                        link.deletedAt() != null));
+    }
+
+    @Transactional
     public LinkDtos.Response patch(UUID userId, UUID id, JsonNode patch) {
         if (patch == null || !patch.isObject())
             throw fieldError("request", "must be a JSON object");
@@ -185,9 +217,12 @@ public class LinkService implements LinkOperations {
         }
         if (patch.has("code")) throw fieldError("code", "the link code cannot be changed");
         link.update(destination, title, expiry, status, clock.instant());
-        return toResponse(repository.save(link));
+        Link saved = repository.save(link);
+        publishAfterCommit(saved.code());
+        return toResponse(saved);
     }
 
+    @Transactional
     public void delete(UUID userId, UUID id) {
         Link link =
                 repository
@@ -198,6 +233,29 @@ public class LinkService implements LinkOperations {
                                                 "LINK_NOT_FOUND", "Link was not found."));
         link.softDelete(clock.instant());
         repository.save(link);
+        publishAfterCommit(link.code());
+    }
+
+    private void publishAfterCommit(String code) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            events.publishEvent(new LinkChanged(code));
+                        }
+                    });
+        } else {
+            events.publishEvent(new LinkChanged(code));
+        }
+    }
+
+    private String nextNonReservedCode() {
+        for (int attempt = 0; attempt < RESERVED_RETRIES; attempt++) {
+            String candidate = codeGenerator.nextCode();
+            if (!reservedWords.isReserved(candidate)) return candidate;
+        }
+        throw new IllegalStateException("Unable to generate a non-reserved short code");
     }
 
     private void lockUser(UUID userId) {
