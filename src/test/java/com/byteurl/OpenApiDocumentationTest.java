@@ -56,6 +56,12 @@ class OpenApiDocumentationTest extends IntegrationTest {
         assertThat(components.get("responses").has("LinkLimitReached")).isTrue();
         assertThat(components.get("responses").has("LinkUrlInvalid")).isTrue();
         assertThat(components.get("responses").has("InternalServerError")).isTrue();
+        assertThat(components.get("responses").has("EmailNotVerified")).isFalse();
+        assertThat(document.at("/paths/~1api~1v1~1auth~1register/post").isObject()).isTrue();
+        assertThat(document.at("/paths/~1api~1v1~1auth~1login/post").isObject()).isTrue();
+        assertThat(document.at("/paths/~1api~1v1~1auth~1verify-email").isMissingNode()).isTrue();
+        assertThat(document.at("/paths/~1api~1v1~1auth~1resend-verification").isMissingNode())
+                .isTrue();
         assertThat(document.at("/paths/~1api~1v1~1links/post").isObject()).isTrue();
         assertThat(document.at("/paths/~1api~1v1~1links/get").isObject()).isTrue();
         assertThat(document.at("/paths/~1{code}/get/responses/302").isObject()).isTrue();

@@ -9,18 +9,11 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.core.read.ListAppender;
 import com.byteurl.support.IntegrationTest;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
@@ -49,9 +42,7 @@ import tools.jackson.databind.ObjectMapper;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class IdentityAuthApiIntegrationTest extends IntegrationTest {
-    private static final Pattern TOKEN = Pattern.compile("token=([A-Za-z0-9_-]+)");
     private static final String PASSWORD = "correct horse battery";
-    private final List<String> submittedEmailTokens = new ArrayList<>();
     @Autowired MockMvc mockMvc;
     @Autowired ObjectMapper mapper;
     @Autowired JdbcTemplate jdbc;
@@ -68,26 +59,14 @@ class IdentityAuthApiIntegrationTest extends IntegrationTest {
     }
 
     @Test
-    void loginErrorsAreIndistinguishableAndPendingCorrectPasswordIsSpecific() throws Exception {
-        register("pending@example.com");
-        MvcResult pending =
-                mockMvc.perform(
-                                jsonPost(
-                                        "/api/v1/auth/login",
-                                        loginJson("pending@example.com", PASSWORD)))
-                        .andExpect(status().isForbidden())
-                        .andReturn();
-        JsonNode pendingBody = problem(pending);
-        assertThat(pendingBody.get("code").asText()).isEqualTo("AUTH_EMAIL_NOT_VERIFIED");
-        assertThat(pendingBody.get("correlationId").asText()).isNotBlank();
-        assertThat(pending.getResponse().getContentType()).isEqualTo("application/problem+json");
-
-        activate("pending@example.com");
+    void loginErrorsAreIndistinguishableAndDisabledAccountFailsAsInvalidCredentials()
+            throws Exception {
+        register("login-user@example.com");
         MvcResult wrong =
                 mockMvc.perform(
                                 jsonPost(
                                         "/api/v1/auth/login",
-                                        loginJson("pending@example.com", "wrong password")))
+                                        loginJson("login-user@example.com", "wrong password")))
                         .andExpect(status().isUnauthorized())
                         .andReturn();
         MvcResult unknown =
@@ -111,12 +90,12 @@ class IdentityAuthApiIntegrationTest extends IntegrationTest {
         assertThat(wrongBody.get("status").asInt()).isEqualTo(unknownBody.get("status").asInt());
         assertThat(wrongBody.get("detail").asText()).isEqualTo(unknownBody.get("detail").asText());
 
-        jdbc.update("update users set status='DISABLED' where email=?", "pending@example.com");
+        jdbc.update("update users set status='DISABLED' where email=?", "login-user@example.com");
         MvcResult disabled =
                 mockMvc.perform(
                                 jsonPost(
                                         "/api/v1/auth/login",
-                                        loginJson("pending@example.com", PASSWORD)))
+                                        loginJson("login-user@example.com", PASSWORD)))
                         .andExpect(status().isUnauthorized())
                         .andReturn();
         assertThat(problem(disabled).get("code").asText()).isEqualTo("AUTH_INVALID_CREDENTIALS");
@@ -133,7 +112,6 @@ class IdentityAuthApiIntegrationTest extends IntegrationTest {
         root.addAppender(appender);
         try {
             register("flow@example.com", passwordMarker);
-            activate("flow@example.com");
             JsonNode login =
                     body(
                             mockMvc.perform(
@@ -231,7 +209,6 @@ class IdentityAuthApiIntegrationTest extends IntegrationTest {
                             oldRefresh,
                             newest,
                             "test-only-byteurl-jwt-secret-32-bytes-minimum");
-            submittedEmailTokens.forEach(token -> assertThat(logs).doesNotContain(token));
         } finally {
             root.detachAppender(appender);
             appender.stop();
@@ -259,7 +236,6 @@ class IdentityAuthApiIntegrationTest extends IntegrationTest {
     @Test
     void meReturnsProblemDetailsForMissingExpiredAndTamperedTokens() throws Exception {
         register("me@example.com");
-        activate("me@example.com");
         JsonNode login =
                 body(
                         mockMvc.perform(
@@ -298,7 +274,6 @@ class IdentityAuthApiIntegrationTest extends IntegrationTest {
     @Test
     void simultaneousRefreshConsumesOneTokenAndRevokesTheFamily() throws Exception {
         register("parallel@example.com");
-        activate("parallel@example.com");
         JsonNode login =
                 body(
                         mockMvc.perform(
@@ -366,57 +341,6 @@ class IdentityAuthApiIntegrationTest extends IntegrationTest {
     private void register(String email, String password) throws Exception {
         mockMvc.perform(jsonPost("/api/v1/auth/register", loginJson(email, password)))
                 .andExpect(status().isAccepted());
-    }
-
-    private void activate(String email) throws Exception {
-        String message = latestMail(email);
-        Matcher matcher = TOKEN.matcher(message);
-        assertThat(matcher.find()).isTrue();
-        submittedEmailTokens.add(matcher.group(1));
-        mockMvc.perform(
-                        jsonPost(
-                                "/api/v1/auth/verify-email",
-                                "{\"token\":\"" + matcher.group(1) + "\"}"))
-                .andExpect(status().isNoContent());
-    }
-
-    private String latestMail(String email) throws Exception {
-        HttpClient client = HttpClient.newHttpClient();
-        for (int i = 0; i < 30; i++) {
-            var response =
-                    client.send(
-                            HttpRequest.newBuilder(
-                                            URI.create(
-                                                    "http://"
-                                                            + MAILPIT.getHost()
-                                                            + ":"
-                                                            + MAILPIT.getMappedPort(8025)
-                                                            + "/api/v1/messages"))
-                                    .GET()
-                                    .build(),
-                            HttpResponse.BodyHandlers.ofString());
-            JsonNode messages = mapper.readTree(response.body()).path("messages");
-            for (JsonNode summary : messages) {
-                if (summary.toString().contains(email)) {
-                    String id = summary.path("ID").asText(summary.path("id").asText());
-                    return client.send(
-                                    HttpRequest.newBuilder(
-                                                    URI.create(
-                                                            "http://"
-                                                                    + MAILPIT.getHost()
-                                                                    + ":"
-                                                                    + MAILPIT.getMappedPort(8025)
-                                                                    + "/api/v1/message/"
-                                                                    + id))
-                                            .GET()
-                                            .build(),
-                                    HttpResponse.BodyHandlers.ofString())
-                            .body();
-                }
-            }
-            Thread.sleep(100);
-        }
-        throw new AssertionError("Mailpit did not receive verification email for " + email);
     }
 
     private MockHttpServletRequestBuilder jsonPost(String path, String body) {

@@ -99,7 +99,7 @@ class IdentityPasswordResetIntegrationTest extends IntegrationTest {
         String email = "reset-" + UUID.randomUUID() + "@example.com";
         String originalPassword = "Original-Passphrase-42";
         String newPassword = "Replacement-Passphrase-73";
-        registerAndVerify(email, originalPassword);
+        register(email, originalPassword);
         JsonNode login =
                 body(
                         mockMvc.perform(
@@ -291,18 +291,12 @@ class IdentityPasswordResetIntegrationTest extends IntegrationTest {
         assertRateLimited(resetLimited);
     }
 
-    private void registerAndVerify(String email, String password) throws Exception {
+    private void register(String email, String password) throws Exception {
         mockMvc.perform(
                         postJson(
                                 "/api/v1/auth/register",
                                 "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
                 .andExpect(status().isAccepted());
-        String verification = extractToken(messageFor(email));
-        mockMvc.perform(
-                        postJson(
-                                "/api/v1/auth/verify-email",
-                                "{\"token\":\"" + verification + "\"}"))
-                .andExpect(status().isNoContent());
     }
 
     private MvcResult forgot(String email, String ip) throws Exception {

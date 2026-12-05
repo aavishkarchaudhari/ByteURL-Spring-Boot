@@ -45,8 +45,6 @@ byteurl:
       login-ip: {capacity: 20, refill-tokens: 20, refill-period: 1m}
       login-email: {capacity: 10, refill-tokens: 10, refill-period: 15m}
       register-ip: {capacity: 10, refill-tokens: 10, refill-period: 1h}
-      resend-verification-ip: {capacity: 5, refill-tokens: 5, refill-period: 15m}
-      verify-email-ip: {capacity: 20, refill-tokens: 20, refill-period: 1h}
       refresh-ip: {capacity: 60, refill-tokens: 60, refill-period: 1m}
       forgot-password-ip: {capacity: 5, refill-tokens: 5, refill-period: 1h}
       forgot-password-email: {capacity: 5, refill-tokens: 5, refill-period: 1h}

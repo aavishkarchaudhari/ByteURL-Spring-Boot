@@ -12,7 +12,7 @@ project; this repository provides the REST API contract it will consume.
 ## MVP scope
 
 - Spring Boot modular monolith with PostgreSQL, Flyway, and Redis where useful
-- Registration, email verification, login, logout, JWT access tokens,
+- Registration (immediate account activation), login, logout, JWT access tokens,
   refresh-token handling, password reset, and basic account management
 - URL validation and normalization
 - Automatic unique short-code generation

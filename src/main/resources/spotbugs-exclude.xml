@@ -15,10 +15,6 @@
 		<Bug pattern="EI_EXPOSE_REP2" />
 	</Match>
 	<Match>
-		<Class name="com.byteurl.identity.application.EmailVerificationService" />
-		<Bug pattern="EI_EXPOSE_REP2" />
-	</Match>
-	<Match>
 		<Class name="com.byteurl.identity.application.RegistrationService" />
 		<Bug pattern="EI_EXPOSE_REP2" />
 	</Match>

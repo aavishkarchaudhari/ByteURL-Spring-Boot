@@ -21,7 +21,7 @@ class EmailMessageValidationTests {
                                 service.send(
                                         new EmailMessage(
                                                 "attacker@example.com\r\nBcc:evil@example.com",
-                                                EmailTemplate.VERIFY_EMAIL,
+                                                EmailTemplate.PASSWORD_RESET,
                                                 Map.of())))
                 .isInstanceOf(ValidationException.class)
                 .hasMessage("Recipient email is invalid");
@@ -35,7 +35,7 @@ class EmailMessageValidationTests {
                                         .send(
                                                 new EmailMessage(
                                                         "not-an-email",
-                                                        EmailTemplate.VERIFY_EMAIL,
+                                                        EmailTemplate.PASSWORD_RESET,
                                                         Map.of())))
                 .isInstanceOf(ValidationException.class)
                 .hasMessage("Recipient email is invalid");

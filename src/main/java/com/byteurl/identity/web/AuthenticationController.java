@@ -54,7 +54,6 @@ public class AuthenticationController {
                                                 value =
                                                         "{\"accessToken\":\"eyJ...\",\"tokenType\":\"Bearer\",\"expiresIn\":900,\"refreshToken\":\"opaque-token\"}"))),
         @ApiResponse(responseCode = "401", ref = "#/components/responses/InvalidCredentials"),
-        @ApiResponse(responseCode = "403", ref = "#/components/responses/EmailNotVerified"),
         @ApiResponse(responseCode = "429", ref = "#/components/responses/AuthRateLimited")
     })
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
@@ -73,12 +72,6 @@ public class AuthenticationController {
         var result =
                 authentication.login(
                         request.email(), request.password(), http.getHeader("User-Agent"));
-        if (result.emailNotVerified())
-            return problem(
-                    http,
-                    HttpStatus.FORBIDDEN,
-                    "AUTH_EMAIL_NOT_VERIFIED",
-                    "Email address has not been verified.");
         if (!result.authenticated())
             return problem(
                     http,

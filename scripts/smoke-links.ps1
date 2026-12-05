@@ -3,7 +3,7 @@
 Runs a create/list/update/delete smoke check against ByteURL.
 .EXAMPLE
   .\scripts\smoke-links.ps1 -BaseUrl https://byteurl-test-api.onrender.com
-Choose login or registration when prompted. Registration requires the email verification token from your inbox.
+Choose login or registration when prompted.
 #>
 param(
     [Parameter(Mandatory = $true)]
@@ -23,9 +23,6 @@ finally { [Runtime.InteropServices.Marshal]::ZeroFreeGlobalAllocUnicode($pointer
 if ($mode -eq 'register') {
     Invoke-RestMethod -Method Post -Uri "$root/api/v1/auth/register" -ContentType 'application/json' `
         -Body (@{ email = $email; password = $password } | ConvertTo-Json -Compress) | Out-Null
-    $verification = Read-Host 'Paste the email verification token'
-    Invoke-RestMethod -Method Post -Uri "$root/api/v1/auth/verify-email" -ContentType 'application/json' `
-        -Body (@{ token = $verification } | ConvertTo-Json -Compress) | Out-Null
 }
 $session = Invoke-RestMethod -Method Post -Uri "$root/api/v1/auth/login" -ContentType 'application/json' `
     -Body (@{ email = $email; password = $password } | ConvertTo-Json -Compress)

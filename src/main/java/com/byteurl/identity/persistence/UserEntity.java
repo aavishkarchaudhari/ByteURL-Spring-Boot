@@ -45,7 +45,8 @@ public class UserEntity {
     public UserEntity(String email, String passwordHash, Instant now) {
         this.email = email;
         this.passwordHash = passwordHash;
-        this.status = UserStatus.PENDING_VERIFICATION;
+        this.status = UserStatus.ACTIVE;
+        this.emailVerifiedAt = now;
         this.createdAt = now;
         this.updatedAt = now;
     }

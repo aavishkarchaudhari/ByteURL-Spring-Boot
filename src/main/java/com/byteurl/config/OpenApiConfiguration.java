@@ -41,12 +41,6 @@ public class OpenApiConfiguration {
                                                 .scheme("bearer")
                                                 .bearerFormat("JWT"))
                                 .addResponses(
-                                        "EmailNotVerified",
-                                        problemResponse(
-                                                "Email not verified",
-                                                "AUTH_EMAIL_NOT_VERIFIED",
-                                                403))
-                                .addResponses(
                                         "InvalidCredentials",
                                         problemResponse(
                                                 "Invalid credentials",

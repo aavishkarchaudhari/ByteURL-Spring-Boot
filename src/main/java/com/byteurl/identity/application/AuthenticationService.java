@@ -38,7 +38,6 @@ public class AuthenticationService {
             return LoginResult.invalid();
         }
         if (!passwordEncoder.matches(password, user.passwordHash())) return LoginResult.invalid();
-        if (user.status() == UserStatus.PENDING_VERIFICATION) return LoginResult.unverified();
         if (user.status() == UserStatus.DISABLED) return LoginResult.invalid();
         return LoginResult.success(
                 user.id(),
@@ -53,7 +52,6 @@ public class AuthenticationService {
                         rotation ->
                                 new LoginResult(
                                         true,
-                                        false,
                                         rotation.userId(),
                                         accessTokens.issue(rotation.userId()),
                                         rotation.refreshToken()));
@@ -78,21 +76,16 @@ public class AuthenticationService {
 
     public record LoginResult(
             boolean authenticated,
-            boolean emailNotVerified,
             UUID userId,
             AccessTokenService.IssuedAccessToken accessToken,
             String refreshToken) {
         static LoginResult invalid() {
-            return new LoginResult(false, false, null, null, null);
-        }
-
-        static LoginResult unverified() {
-            return new LoginResult(false, true, null, null, null);
+            return new LoginResult(false, null, null, null);
         }
 
         static LoginResult success(
                 UUID id, AccessTokenService.IssuedAccessToken access, String refresh) {
-            return new LoginResult(true, false, id, access, refresh);
+            return new LoginResult(true, id, access, refresh);
         }
     }
 }

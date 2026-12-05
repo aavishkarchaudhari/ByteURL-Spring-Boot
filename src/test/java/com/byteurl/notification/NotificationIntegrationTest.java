@@ -25,7 +25,7 @@ class NotificationIntegrationTest extends IntegrationTest {
         emailService.send(
                 new EmailMessage(
                         recipient,
-                        EmailTemplate.VERIFY_EMAIL,
+                        EmailTemplate.PASSWORD_RESET,
                         Map.of("name", "Integration User", "token", "integration-token")));
 
         HttpClient client = HttpClient.newHttpClient();
@@ -49,13 +49,13 @@ class NotificationIntegrationTest extends IntegrationTest {
             Thread.sleep(100);
         }
         assertThat(response.statusCode()).isEqualTo(200);
-        assertThat(response.body()).contains(recipient, "Verify your ByteURL email address");
+        assertThat(response.body()).contains(recipient, "Reset your ByteURL password");
         assertThat(
                         meterRegistry
                                 .counter(
                                         "byteurl_notification_email_total",
                                         "template",
-                                        "VERIFY_EMAIL",
+                                        "PASSWORD_RESET",
                                         "result",
                                         "success")
                                 .count())

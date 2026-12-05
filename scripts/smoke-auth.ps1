@@ -12,7 +12,6 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 $script:Http = [System.Net.Http.HttpClient]::new()
 $script:RefreshTokens = [System.Collections.Generic.List[string]]::new()
-$script:VerificationTokens = [System.Collections.Generic.List[string]]::new()
 $script:ResetTokens = [System.Collections.Generic.List[string]]::new()
 $script:Passwords = [System.Collections.Generic.List[string]]::new()
 
@@ -153,21 +152,18 @@ function Invoke-LocalStorageChecks([string] $MainEmail) {
     if (-not $dbName -or -not $dbUser) { throw 'Could not read local PostgreSQL database settings.' }
 
     $refreshHashes = @($script:RefreshTokens | ForEach-Object { Get-Sha256Hex $_ } | Select-Object -Unique)
-    $verifyHashes = @($script:VerificationTokens | ForEach-Object { Get-Sha256Hex $_ } | Select-Object -Unique)
     $resetHashes = @($script:ResetTokens | ForEach-Object { Get-Sha256Hex $_ } | Select-Object -Unique)
     $refreshIn = ConvertTo-SqlList $refreshHashes
-    $verifyIn = ConvertTo-SqlList $verifyHashes
     $resetIn = ConvertTo-SqlList $resetHashes
-    $secretSearch = @($script:RefreshTokens + $script:VerificationTokens + $script:ResetTokens + $script:Passwords | Select-Object -Unique)
+    $secretSearch = @($script:RefreshTokens + $script:ResetTokens + $script:Passwords | Select-Object -Unique)
     $eventPredicates = @($secretSearch | ForEach-Object { "position('" + $_.Replace("'", "''") + "' in serialized_event) > 0" })
     $eventWhere = $eventPredicates -join ' OR '
     $safeEmail = $MainEmail.Replace("'", "''")
     $sql = @"
 SELECT
  (SELECT count(*) FROM refresh_tokens WHERE token_hash IN ($refreshIn))::text || '|' ||
- (SELECT count(*) FROM email_verifications WHERE encode(token_hash, 'hex') IN ($verifyIn))::text || '|' ||
  (SELECT count(*) FROM password_reset_tokens WHERE encode(token_hash, 'hex') IN ($resetIn))::text || '|' ||
- (SELECT count(*) FROM users WHERE email='$safeEmail' AND password_hash LIKE '`$argon2id`$%')::text || '|' ||
+ (SELECT count(*) FROM users WHERE email='$safeEmail' AND status='ACTIVE' AND email_verified_at IS NOT NULL AND password_hash LIKE '`$argon2id`$%')::text || '|' ||
  (SELECT count(*) FROM event_publication WHERE $eventWhere)::text;
 "@
 
@@ -189,15 +185,14 @@ SELECT
     if ($process.ExitCode -ne 0) { throw 'Local PostgreSQL verification query failed.' }
 
     $counts = $output.Split('|')
-    if ($counts.Count -ne 5) { throw 'PostgreSQL verification returned an unexpected result.' }
+    if ($counts.Count -ne 4) { throw 'PostgreSQL verification returned an unexpected result.' }
     if ([int]$counts[0] -lt $refreshHashes.Count -or
-        [int]$counts[1] -lt $verifyHashes.Count -or
-        [int]$counts[2] -lt $resetHashes.Count -or
-        [int]$counts[3] -ne 1 -or
-        [int]$counts[4] -ne 0) {
-        throw 'PostgreSQL token hash, Argon2id password, or event-publication check failed.'
+        [int]$counts[1] -lt $resetHashes.Count -or
+        [int]$counts[2] -ne 1 -or
+        [int]$counts[3] -ne 0) {
+        throw 'PostgreSQL token hash, active Argon2id user, or event-publication check failed.'
     }
-    Write-Pass "PostgreSQL verified SHA-256 rows (refresh/verify/reset): $($counts[0])/$($counts[1])/$($counts[2]); Argon2id user count: $($counts[3]); event_publication secret hits: $($counts[4])"
+    Write-Pass "PostgreSQL verified SHA-256 rows (refresh/reset): $($counts[0])/$($counts[1]); active Argon2id user count: $($counts[2]); event_publication secret hits: $($counts[3])"
 
     $logText = (& docker logs --tail 5000 byteurl-app 2>&1 | Out-String)
     if ($LASTEXITCODE -ne 0) { throw 'Could not read local application logs.' }
@@ -216,18 +211,18 @@ $otherEmail = New-Email 'other' $runId
 $password = New-Password 'Initial' $runId
 $newPassword = New-Password 'Replacement' $runId
 
-# Register, read the verification email, verify, log in, and use /me.
+# Register, log in immediately, verify removed endpoints return 404, and use /me.
 $response = Invoke-Api 'POST' '/api/v1/auth/register' @{ email = $email; password = $password }
 Assert-Status $response 202 'Register'
-$verificationToken = Get-EmailToken $email 'Verify your ByteURL email' 'Paste the email verification token'
-$script:VerificationTokens.Add($verificationToken)
-$response = Invoke-Api 'POST' '/api/v1/auth/verify-email' @{ token = $verificationToken }
-Assert-Status $response 204 'Email verification'
 $login = New-Login $email $password
 $accessToken = [string] $login.accessToken
 $response = Invoke-Api 'GET' '/api/v1/me' $null $accessToken
 Assert-Status $response 200 '/me with bearer token'
-Write-Pass 'register, Mailpit verification, login, and /me'
+$response = Invoke-Api 'POST' '/api/v1/auth/verify-email' @{ token = 'removed' } $accessToken
+Assert-Status $response 404 'Removed /verify-email endpoint'
+$response = Invoke-Api 'POST' '/api/v1/auth/resend-verification' @{ email = $email } $accessToken
+Assert-Status $response 404 'Removed /resend-verification endpoint'
+Write-Pass 'register, immediate login, /me, and removed verification endpoints returning 404'
 
 # Duplicate and new registration must have indistinguishable public replies.
 $duplicate = Invoke-Api 'POST' '/api/v1/auth/register' @{ email = $email; password = $password }
@@ -358,11 +353,14 @@ Assert-Status $localDocsResponse 200 'Local OpenAPI'
 $openApi = Get-Json $localDocsResponse
 $paths = @($openApi.paths.PSObject.Properties.Name)
 foreach ($path in @(
-    '/api/v1/auth/register', '/api/v1/auth/verify-email', '/api/v1/auth/login',
+    '/api/v1/auth/register', '/api/v1/auth/login',
     '/api/v1/auth/refresh', '/api/v1/auth/logout', '/api/v1/auth/logout-all',
     '/api/v1/auth/forgot-password', '/api/v1/auth/reset-password', '/api/v1/me'
 )) {
     if ($path -notin $paths) { throw "OpenAPI did not list $path." }
+}
+foreach ($removedPath in @('/api/v1/auth/verify-email', '/api/v1/auth/resend-verification')) {
+    if ($removedPath -in $paths) { throw "OpenAPI still lists $removedPath." }
 }
 if (-not $openApi.components.securitySchemes.bearerAuth) { throw 'OpenAPI bearerAuth scheme is missing.' }
 if (-not $openApi.components.responses.AuthRateLimited) { throw 'OpenAPI AuthRateLimited response is missing.' }

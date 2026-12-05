@@ -26,7 +26,6 @@ class EmailTemplateRendererTests {
             context.register(EmailTemplateRenderer.class);
             context.refresh();
             renderer = context.getBean(EmailTemplateRenderer.class);
-            assertRendered(EmailTemplate.VERIFY_EMAIL);
             assertRendered(EmailTemplate.PASSWORD_RESET);
             assertPasswordChangedRendered();
         }
@@ -48,7 +47,7 @@ class EmailTemplateRendererTests {
                             .render(
                                     new EmailMessage(
                                             "user@example.com",
-                                            EmailTemplate.VERIFY_EMAIL,
+                                            EmailTemplate.PASSWORD_RESET,
                                             Map.of(
                                                     "name",
                                                     "<script>alert(1)</script>",

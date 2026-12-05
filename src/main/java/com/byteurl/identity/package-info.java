@@ -1,5 +1,5 @@
 /**
- * Identity: users, login, JWT and refresh tokens, API keys, password reset, email verification.
+ * Identity: users, login, JWT and refresh tokens, API keys, password reset.
  *
  * <p>Expected dependencies: shared, notification.
  */

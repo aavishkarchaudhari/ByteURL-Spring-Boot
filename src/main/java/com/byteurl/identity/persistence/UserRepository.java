@@ -32,8 +32,8 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
     @Query(
             value =
                     """
-            INSERT INTO users (id, email, password_hash, status, created_at, updated_at)
-            VALUES (uuidv7(), :email, :passwordHash, 'PENDING_VERIFICATION', :createdAt, :createdAt)
+            INSERT INTO users (id, email, password_hash, status, email_verified_at, created_at, updated_at)
+            VALUES (uuidv7(), :email, :passwordHash, 'ACTIVE', :createdAt, :createdAt, :createdAt)
             ON CONFLICT (email) DO NOTHING
             """,
             nativeQuery = true)
@@ -41,10 +41,4 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
             @Param("email") String email,
             @Param("passwordHash") String passwordHash,
             @Param("createdAt") java.time.Instant createdAt);
-
-    @Modifying
-    @Query(
-            "update UserEntity u set u.status = com.byteurl.identity.UserStatus.ACTIVE, u.emailVerifiedAt = :verifiedAt, u.updatedAt = :verifiedAt where u.id = :id and u.status = com.byteurl.identity.UserStatus.PENDING_VERIFICATION")
-    int activatePendingUser(
-            @Param("id") UUID id, @Param("verifiedAt") java.time.Instant verifiedAt);
 }
