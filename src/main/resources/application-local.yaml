@@ -27,7 +27,7 @@ springdoc:
     enabled: true
 
 byteurl:
-  short-base-url: http://localhost:8080
+  short-base-url: ${BYTEURL_SHORT_BASE_URL:http://localhost:3000}
   link:
     code-key: ${BYTEURL_LINK_CODE_KEY:Ynl0ZXVybC1sb2NhbC1kZXYta2V5LTEyMzQ1Njc4OTA=}
   workspace:

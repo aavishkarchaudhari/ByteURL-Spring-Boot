@@ -50,7 +50,7 @@ byteurl:
       forgot-password-email: {capacity: 5, refill-tokens: 5, refill-period: 1h}
       reset-password-ip: {capacity: 10, refill-tokens: 10, refill-period: 15m}
       link-mutation: {capacity: 60, refill-tokens: 60, refill-period: 1m}
-  short-base-url: ${BYTEURL_SHORT_BASE_URL:http://localhost:8080}
+  short-base-url: ${BYTEURL_SHORT_BASE_URL:http://localhost:3000}
   reserved:
     words:
       - api
@@ -71,6 +71,12 @@ byteurl:
       - robots
       - www
       - app
+      - signup
+      - forgot-password
+      - reset-password
+      - invite
+      - privacy
+      - terms
       - status
       - assets
       - static

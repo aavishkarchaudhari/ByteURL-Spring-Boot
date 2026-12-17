@@ -35,10 +35,7 @@ services:
       - key: BYTEURL_REFRESH_TOKEN_TTL
         value: 30d
       - key: BYTEURL_SHORT_BASE_URL
-        fromService:
-          type: web
-          name: byteurl-test-api
-          envVarKey: RENDER_EXTERNAL_URL
+        value: https://byteurl.vercel.app
       - key: BYTEURL_LINK_CODE_KEY
         sync: false
       - key: BYTEURL_CORS_ALLOWED_ORIGINS
