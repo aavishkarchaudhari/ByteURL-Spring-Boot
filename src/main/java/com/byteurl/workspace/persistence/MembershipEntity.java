@@ -10,7 +10,14 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 
+@Getter
+@Accessors(fluent = true)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "workspace_members")
 @IdClass(MembershipId.class)
@@ -31,8 +38,6 @@ public class MembershipEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    protected MembershipEntity() {}
-
     public MembershipEntity(UUID workspaceId, UUID userId, WorkspaceRole role, Instant createdAt) {
         this.workspaceId = workspaceId;
         this.userId = userId;
@@ -40,23 +45,7 @@ public class MembershipEntity {
         this.createdAt = createdAt;
     }
 
-    public UUID workspaceId() {
-        return workspaceId;
-    }
-
-    public UUID userId() {
-        return userId;
-    }
-
-    public WorkspaceRole role() {
-        return role;
-    }
-
     public void changeRole(WorkspaceRole role) {
         this.role = role;
-    }
-
-    public Instant createdAt() {
-        return createdAt;
     }
 }

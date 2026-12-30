@@ -14,6 +14,7 @@ import java.time.Duration;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
+@RequiredArgsConstructor
 public class PasswordResetService {
 
     private static final Duration RESET_TOKEN_TTL = Duration.ofMinutes(30);
@@ -34,21 +36,6 @@ public class PasswordResetService {
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final Clock clock;
-
-    public PasswordResetService(
-            UserRepository users,
-            PasswordResetTokenRepository tokens,
-            RefreshTokenRepository refreshTokens,
-            PasswordEncoder passwordEncoder,
-            EmailService emailService,
-            Clock clock) {
-        this.users = users;
-        this.tokens = tokens;
-        this.refreshTokens = refreshTokens;
-        this.passwordEncoder = passwordEncoder;
-        this.emailService = emailService;
-        this.clock = clock;
-    }
 
     @Transactional
     public void forgotPassword(String email) {

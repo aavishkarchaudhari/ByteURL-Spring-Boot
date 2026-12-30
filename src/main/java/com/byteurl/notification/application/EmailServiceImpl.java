@@ -10,28 +10,21 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.ExecutorService;
 import java.util.regex.Pattern;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class EmailServiceImpl implements EmailService {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
     private static final Pattern EMAIL =
             Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", Pattern.CASE_INSENSITIVE);
     private final SmtpEmailSender sender;
     private final ExecutorService executor;
     private final MeterRegistry metrics;
     private final Clock clock;
-
-    public EmailServiceImpl(
-            SmtpEmailSender sender, ExecutorService executor, MeterRegistry metrics, Clock clock) {
-        this.sender = sender;
-        this.executor = executor;
-        this.metrics = metrics;
-        this.clock = clock;
-    }
 
     @Override
     public void send(EmailMessage message) {
@@ -59,7 +52,7 @@ public class EmailServiceImpl implements EmailService {
                             "result",
                             "failure")
                     .increment();
-            LOGGER.error(
+            log.error(
                     "Email delivery failed for recipient {} using template {}",
                     mask(message.recipient()),
                     template,

@@ -10,7 +10,7 @@ Production-deployed URL shortener REST API built as a Java 25 and Spring Boot 4.
 ## What it does
 
 - **Authentication and sessions**: Immediate account activation on registration, Argon2id password hashing, HS256 JWT access tokens (`15m`), rotating opaque refresh-token families with reuse detection (`30d`), `logout-all`, and token-based password reset via async Thymeleaf emails.
-- **Link management**: Owner-scoped CRUD (`POST`, `GET` list/detail, `PATCH`, soft `DELETE`) with URL normalization (`http`/`https` only, IDN normalization, default-port stripping, self-host rejection), `500`-link per-user quota locking, paginated search/filtering, and optional UTC expiry.
+- **Link management**: Owner-scoped CRUD (`POST`, `GET` list/detail, `PATCH`, soft `DELETE`) with URL normalization (`http`/`https` only, IDN normalization, default-port stripping, self-host rejection), `100`-link per-user quota locking, paginated search/filtering, and optional UTC expiry.
 - **Short codes and redirects**: Keyed, non-sequential Base62 codes with `shortUrl` formatted from `byteurl.short-base-url` (`https://byteurl.vercel.app` in prod, `http://localhost:3000` locally), while `RedirectController` serves `302 Found` (`Cache-Control: no-store`), `404` for missing/disabled/deleted/reserved paths (Problem Details JSON or HTML via `Accept` negotiation), and `410` for expired links behind the Next.js pass-through proxy.
 - **Click analytics**: Non-blocking queued click ingestion into PostgreSQL with totals, UTC daily history (up to 366 days), recent clicks (origin-only referrer, no IPs stored), and scheduled 365-day retention cleanup.
 - **API reliability and security**: Versioned `/api/v1` endpoints, RFC 9457 Problem Details errors, `X-Correlation-Id` request tracing, Redis-backed Bucket4j rate limiting, structured ECS logs, and Actuator health probes.
@@ -85,7 +85,7 @@ sequenceDiagram
 | Non-blocking click analytics | `ClickIngestionService` buffers clicks in an `ArrayBlockingQueue` (`10,000`) and flushes JDBC batches (`500` rows / `2s`) on a virtual thread. | Redirect latency stays isolated from DB writes, while `offer()` drops clicks when full and un-flushed in-memory clicks are lost on hard crash. |
 | Rotating refresh-token families | Opaque 32-byte tokens stored as SHA-256 hashes; atomic SQL `consume` rotates tokens and revokes the entire family on replay. | Detects stolen refresh-token reuse immediately, while already-issued HS256 access JWTs remain valid until their `15m` expiry. |
 | Argon2id and hashed tokens | `Argon2PasswordEncoder` (Spring Security 5.8 defaults) with dummy-hash timing check for unknown emails; SHA-256 for refresh and reset tokens. | Higher CPU/memory cost on login and DB lookup on refresh/reset, avoiding plaintext secret storage. |
-| Keyed non-sequential codes | PostgreSQL `link_code_seq` scrambled via 6-round HMAC-SHA256 Feistel permutation into 7+ character Base62 codes with `FOR UPDATE` quota check. | Prevents enumerable link IDs without random-collision churn; `BYTEURL_LINK_CODE_KEY` must remain fixed once links exist. |
+| Keyed non-sequential codes | PostgreSQL `link_code_seq` scrambled via 6-round HMAC-SHA256 Feistel permutation into 6-character Base62 codes (with automatic overflow to longer codes beyond $62^6$) and `FOR UPDATE` quota check. | Prevents enumerable link IDs without random-collision churn; `BYTEURL_LINK_CODE_KEY` must remain fixed once links exist. |
 | Fail-open rate limiting | Bucket4j + Redis CAS buckets keyed by SHA-256 hashed IP, email, or user ID across auth and link mutations. | Preserves availability during Redis outages by logging a warning and allowing requests through. |
 | Enforced module boundaries | `ModularityTests` (Spring Modulith) and `ArchitectureRulesTests` (ArchUnit: constructor injection, injected `Clock`, no JPA entities in web layer). | Catches coupling at build time and enforces explicit module ports (`LinkLookup`, `LinkOperations`, `ClickEventPublisher`, `EmailService`). |
 | Additive-only migrations | Flyway `V1`–`V12` strictly add tables, columns, indexes, and data backfills (`V12` activates pre-existing rows). | Supports zero-downtime application rollbacks without schema down-migrations. |
@@ -117,7 +117,7 @@ All `/api/v1/**` errors return `application/problem+json` with `code` and `corre
 | `POST` | `/api/v1/auth/forgot-password` | Public | Send password-reset email with 60s cooldown (`202`) |
 | `POST` | `/api/v1/auth/reset-password` | Public | Consume one-time reset token and revoke sessions (`204`) |
 | `GET` | `/api/v1/me` | Bearer | Return authenticated user `id`, `email`, `status`, `created_at` (`200`) |
-| `POST` | `/api/v1/links` | Bearer | Create short link (max 500 non-deleted links/user) (`201`) |
+| `POST` | `/api/v1/links` | Bearer | Create short link (max 100 non-deleted links/user) (`201`) |
 | `GET` | `/api/v1/links` | Bearer | Paginated link list (`size` 1..50, `status`, `q`, `sortBy`, `direction`) |
 | `GET` | `/api/v1/links/{id}` | Bearer | Fetch single owned link (`200`) |
 | `PATCH` | `/api/v1/links/{id}` | Bearer | Update `destinationUrl`, `title`, `expiresAt`, or `status` (`200`) |

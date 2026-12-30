@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -28,14 +29,10 @@ import tools.jackson.databind.JsonNode;
 @RestController
 @RequestMapping("/api/v1/links")
 @SecurityRequirement(name = "bearerAuth")
+@RequiredArgsConstructor
 public class LinkController {
     private final LinkOperations service;
     private final RateLimiter rateLimiter;
-
-    public LinkController(LinkOperations service, RateLimiter rateLimiter) {
-        this.service = service;
-        this.rateLimiter = rateLimiter;
-    }
 
     @PostMapping
     @Operation(

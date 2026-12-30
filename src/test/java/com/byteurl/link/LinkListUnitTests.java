@@ -38,7 +38,7 @@ class LinkListUnitTests {
                         new LinkProperties(
                                 java.util.Base64.getEncoder()
                                         .encodeToString("unit-test-link-key-16bytes".getBytes()),
-                                500),
+                                100),
                         new ReservedWordsProperties(List.of()),
                         mock(ApplicationEventPublisher.class),
                         "http://localhost:8080",

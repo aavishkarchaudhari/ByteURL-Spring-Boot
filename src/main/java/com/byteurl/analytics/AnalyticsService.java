@@ -11,10 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class AnalyticsService {
 
     static final int DEFAULT_HISTORY_DAYS = 30;
@@ -25,12 +27,6 @@ public class AnalyticsService {
     private final LinkOperations links;
     private final AnalyticsRepository repository;
     private final Clock clock;
-
-    public AnalyticsService(LinkOperations links, AnalyticsRepository repository, Clock clock) {
-        this.links = links;
-        this.repository = repository;
-        this.clock = clock;
-    }
 
     @Transactional(readOnly = true)
     public AnalyticsDtos.TotalsResponse totals(UUID userId, UUID linkId) {

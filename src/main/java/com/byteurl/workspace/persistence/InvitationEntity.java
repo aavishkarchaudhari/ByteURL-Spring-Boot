@@ -9,7 +9,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 
+@Getter
+@Accessors(fluent = true)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "workspace_invitations")
 public class InvitationEntity {
@@ -38,8 +45,6 @@ public class InvitationEntity {
     @Column(nullable = false)
     private boolean accepted;
 
-    protected InvitationEntity() {}
-
     public InvitationEntity(
             UUID id,
             UUID workspaceId,
@@ -53,38 +58,6 @@ public class InvitationEntity {
         this.role = role;
         this.tokenHash = tokenHash;
         this.expiresAt = expiresAt;
-    }
-
-    public UUID id() {
-        return id;
-    }
-
-    public UUID workspaceId() {
-        return workspaceId;
-    }
-
-    public String email() {
-        return email;
-    }
-
-    public WorkspaceRole role() {
-        return role;
-    }
-
-    public String tokenHash() {
-        return tokenHash;
-    }
-
-    public Instant expiresAt() {
-        return expiresAt;
-    }
-
-    public boolean revoked() {
-        return revoked;
-    }
-
-    public boolean accepted() {
-        return accepted;
     }
 
     public void revoke() {

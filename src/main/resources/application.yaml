@@ -97,7 +97,7 @@ byteurl:
     retention-cron: "0 15 3 * * *"
   link:
     code-key: ${BYTEURL_LINK_CODE_KEY:}
-    max-per-user: 500
+    max-per-user: 100
   workspace:
     frontend-base-url: ${BYTEURL_FRONTEND_BASE_URL}
   notification:

@@ -9,8 +9,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 import org.hibernate.annotations.UuidGenerator;
 
+@Getter
+@Accessors(fluent = true)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "links")
 public class Link {
@@ -47,8 +54,6 @@ public class Link {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
-    protected Link() {}
-
     public Link(
             UUID userId,
             String code,
@@ -84,45 +89,5 @@ public class Link {
             deletedAt = now;
             updatedAt = now;
         }
-    }
-
-    public UUID id() {
-        return id;
-    }
-
-    public UUID userId() {
-        return userId;
-    }
-
-    public String code() {
-        return code;
-    }
-
-    public String destinationUrl() {
-        return destinationUrl;
-    }
-
-    public String title() {
-        return title;
-    }
-
-    public LinkStatus status() {
-        return status;
-    }
-
-    public Instant expiresAt() {
-        return expiresAt;
-    }
-
-    public Instant createdAt() {
-        return createdAt;
-    }
-
-    public Instant updatedAt() {
-        return updatedAt;
-    }
-
-    public Instant deletedAt() {
-        return deletedAt;
     }
 }

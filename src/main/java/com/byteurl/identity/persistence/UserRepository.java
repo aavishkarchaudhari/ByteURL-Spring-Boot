@@ -1,5 +1,6 @@
 package com.byteurl.identity.persistence;
 
+import com.byteurl.identity.IdentityUserLookup;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import java.util.UUID;
@@ -10,7 +11,11 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
-public interface UserRepository extends JpaRepository<UserEntity, UUID> {
+public interface UserRepository extends JpaRepository<UserEntity, UUID>, IdentityUserLookup {
+
+    @Override
+    @Query("select u.email from UserEntity u where u.id = :userId")
+    Optional<String> findEmailByUserId(@Param("userId") UUID userId);
 
     Optional<UserEntity> findByEmail(String email);
 

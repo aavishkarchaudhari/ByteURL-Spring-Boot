@@ -14,15 +14,13 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Service;
 
 @Service
+@Slf4j
 public class ClickIngestionService implements ClickEventPublisher, SmartLifecycle {
-
-    private static final Logger log = LoggerFactory.getLogger(ClickIngestionService.class);
 
     private final ArrayBlockingQueue<QueuedClick> queue;
     private final AnalyticsRepository repository;

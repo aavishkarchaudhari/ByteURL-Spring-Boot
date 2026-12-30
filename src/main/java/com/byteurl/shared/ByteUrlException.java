@@ -1,5 +1,10 @@
 package com.byteurl.shared;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
+
+@Getter
+@Accessors(fluent = true)
 public class ByteUrlException extends RuntimeException {
 
     private final String errorCode;
@@ -7,9 +12,5 @@ public class ByteUrlException extends RuntimeException {
     public ByteUrlException(String errorCode, String message) {
         super(message);
         this.errorCode = errorCode;
-    }
-
-    public String errorCode() {
-        return errorCode;
     }
 }

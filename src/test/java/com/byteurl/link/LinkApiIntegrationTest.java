@@ -269,8 +269,8 @@ class LinkApiIntegrationTest extends IntegrationTest {
     @Test
     void userLinkCapReturnsConflict() throws Exception {
         jdbc.update("update links set deleted_at=now() where user_id=?", owner);
-        // The configured cap is 500; prefill it inside the shared PostgreSQL database.
-        for (int i = 0; i < 500; i++) {
+        // The configured cap is 100; prefill it inside the shared PostgreSQL database.
+        for (int i = 0; i < 100; i++) {
             jdbc.update(
                     "insert into links(id,user_id,code,destination_url,status,created_at,updated_at) values(?,?,?,?,?,now(),now())",
                     UUID.randomUUID(),

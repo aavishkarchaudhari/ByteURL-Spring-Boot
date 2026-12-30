@@ -4,25 +4,18 @@ import com.byteurl.notification.EmailMessage;
 import com.byteurl.notification.EmailTemplate;
 import com.byteurl.notification.application.EmailTemplateRenderer;
 import com.byteurl.notification.application.NotificationProperties;
+import lombok.RequiredArgsConstructor;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class SmtpEmailSender {
 
     private final JavaMailSender mailSender;
     private final EmailTemplateRenderer renderer;
     private final NotificationProperties properties;
-
-    public SmtpEmailSender(
-            JavaMailSender mailSender,
-            EmailTemplateRenderer renderer,
-            NotificationProperties properties) {
-        this.mailSender = mailSender;
-        this.renderer = renderer;
-        this.properties = properties;
-    }
 
     public void send(EmailMessage message) throws Exception {
         EmailTemplate template = message.template();

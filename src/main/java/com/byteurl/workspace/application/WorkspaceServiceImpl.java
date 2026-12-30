@@ -1,5 +1,6 @@
 package com.byteurl.workspace.application;
 
+import com.byteurl.identity.IdentityUserLookup;
 import com.byteurl.notification.EmailMessage;
 import com.byteurl.notification.EmailService;
 import com.byteurl.notification.EmailTemplate;
@@ -26,15 +27,18 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class WorkspaceServiceImpl implements WorkspaceService {
 
     private static final Duration INVITATION_LIFETIME = Duration.ofDays(7);
@@ -44,24 +48,10 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     private final WorkspaceRepository workspaces;
     private final MembershipRepository memberships;
     private final InvitationRepository invitations;
+    private final IdentityUserLookup users;
     private final EmailService emailService;
     private final WorkspaceProperties properties;
     private final Clock clock;
-
-    public WorkspaceServiceImpl(
-            WorkspaceRepository workspaces,
-            MembershipRepository memberships,
-            InvitationRepository invitations,
-            EmailService emailService,
-            WorkspaceProperties properties,
-            Clock clock) {
-        this.workspaces = workspaces;
-        this.memberships = memberships;
-        this.invitations = invitations;
-        this.emailService = emailService;
-        this.properties = properties;
-        this.clock = clock;
-    }
 
     @Override
     public Workspace createPersonalWorkspace(UUID userId, String displayName) {
@@ -92,7 +82,7 @@ public class WorkspaceServiceImpl implements WorkspaceService {
                         new InvitationEntity(
                                 UUID.randomUUID(),
                                 workspaceId,
-                                email.trim().toLowerCase(),
+                                email.trim().toLowerCase(Locale.ROOT),
                                 role,
                                 hash(token),
                                 expiresAt));
@@ -123,6 +113,17 @@ public class WorkspaceServiceImpl implements WorkspaceService {
         }
         if (!clock.instant().isBefore(invitation.expiresAt())) {
             throw new ConflictException("INVITATION_EXPIRED", "Invitation has expired");
+        }
+        String acceptingEmail =
+                users.findEmailByUserId(userId)
+                        .orElseThrow(
+                                () ->
+                                        new NotFoundException(
+                                                "ACCOUNT_NOT_FOUND", "Account was not found."));
+        if (!invitation.email().equalsIgnoreCase(acceptingEmail)) {
+            throw new ForbiddenException(
+                    "INVITATION_EMAIL_MISMATCH",
+                    "This invitation cannot be accepted by this account.");
         }
         memberships.save(
                 new MembershipEntity(

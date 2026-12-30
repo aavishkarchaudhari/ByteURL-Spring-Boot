@@ -11,21 +11,16 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class RefreshTokenService {
     private final RefreshTokenRepository repository;
     private final SecurityProperties properties;
     private final Clock clock;
-
-    public RefreshTokenService(
-            RefreshTokenRepository repository, SecurityProperties properties, Clock clock) {
-        this.repository = repository;
-        this.properties = properties;
-        this.clock = clock;
-    }
 
     @Transactional
     public String issue(UUID userId, String userAgent) {

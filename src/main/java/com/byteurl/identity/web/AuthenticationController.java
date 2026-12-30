@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -31,14 +32,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
+@RequiredArgsConstructor
 public class AuthenticationController {
     private final AuthenticationService authentication;
     private final RateLimiter rateLimiter;
-
-    public AuthenticationController(AuthenticationService authentication, RateLimiter rateLimiter) {
-        this.authentication = authentication;
-        this.rateLimiter = rateLimiter;
-    }
 
     @PostMapping("/auth/login")
     @Operation(summary = "Log in and issue access and refresh tokens")

@@ -8,14 +8,12 @@ import java.net.URI;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Locale;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 @Service
+@Slf4j
 public class RedirectService {
-
-    private static final Logger log = LoggerFactory.getLogger(RedirectService.class);
 
     private final RedirectCache cache;
     private final ClickEventPublisher clickPublisher;
