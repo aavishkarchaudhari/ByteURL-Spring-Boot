@@ -1,5 +1,6 @@
 package com.byteurl.support;
 
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
@@ -41,5 +42,14 @@ public abstract class IntegrationTest {
         registry.add("spring.data.redis.port", REDIS::getFirstMappedPort);
         registry.add("spring.mail.host", MAILPIT::getHost);
         registry.add("spring.mail.port", MAILPIT::getFirstMappedPort);
+    }
+
+    protected static void clearUserTables(JdbcTemplate jdbc) {
+        jdbc.update("delete from click_events");
+        jdbc.update("delete from links");
+        jdbc.update("delete from password_reset_tokens");
+        jdbc.update("delete from refresh_tokens");
+        jdbc.update("delete from email_verifications");
+        jdbc.update("delete from users");
     }
 }

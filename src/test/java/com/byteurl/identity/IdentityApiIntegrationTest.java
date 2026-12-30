@@ -38,11 +38,7 @@ class IdentityApiIntegrationTest extends IntegrationTest {
 
     @BeforeEach
     void clearUsers() {
-        jdbcTemplate.execute("delete from links");
-        jdbcTemplate.execute("delete from password_reset_tokens");
-        jdbcTemplate.execute("delete from refresh_tokens");
-        jdbcTemplate.execute("delete from email_verifications");
-        jdbcTemplate.execute("delete from users");
+        clearUserTables(jdbcTemplate);
     }
 
     @Test

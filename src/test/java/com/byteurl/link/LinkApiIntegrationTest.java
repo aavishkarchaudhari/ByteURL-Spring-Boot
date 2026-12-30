@@ -41,11 +41,7 @@ class LinkApiIntegrationTest extends IntegrationTest {
 
     @BeforeEach
     void setUp() {
-        jdbc.update("delete from links");
-        jdbc.update("delete from password_reset_tokens");
-        jdbc.update("delete from refresh_tokens");
-        jdbc.update("delete from email_verifications");
-        jdbc.update("delete from users");
+        clearUserTables(jdbc);
         owner = addUser("owner");
         other = addUser("other");
         token = token(owner);

@@ -66,8 +66,7 @@ class RedirectResilienceIntegrationTest extends IntegrationTest {
 
     @Test
     void fallsBackToDatabaseWhenRedisStopsAndSurvivesThrowingClickHook() throws Exception {
-        jdbc.update("delete from links");
-        jdbc.update("delete from users");
+        clearUserTables(jdbc);
         UUID owner = UUID.randomUUID();
         jdbc.update(
                 "insert into users(id,email,password_hash,status,created_at,updated_at) values(?,?,?,'ACTIVE',now(),now())",

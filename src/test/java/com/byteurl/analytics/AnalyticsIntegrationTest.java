@@ -59,12 +59,7 @@ class AnalyticsIntegrationTest extends IntegrationTest {
     @BeforeEach
     void setUp() {
         ingestion.clearPendingForTest();
-        jdbc.update("delete from click_events");
-        jdbc.update("delete from links");
-        jdbc.update("delete from password_reset_tokens");
-        jdbc.update("delete from refresh_tokens");
-        jdbc.update("delete from email_verifications");
-        jdbc.update("delete from users");
+        clearUserTables(jdbc);
         owner = addUser("analytics-owner");
         other = addUser("analytics-other");
         token = tokenFor(owner);

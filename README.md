@@ -3,7 +3,7 @@
 [![CI](https://github.com/aavishkarchaudhari/ByteURL-Spring-Boot/actions/workflows/ci.yml/badge.svg)](https://github.com/aavishkarchaudhari/ByteURL-Spring-Boot/actions/workflows/ci.yml)
 ![Java 25](https://img.shields.io/badge/Java-25-orange)
 ![Spring Boot 4.1.1](https://img.shields.io/badge/Spring%20Boot-4.1.1-brightgreen)
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red.svg)
 
 Production-deployed URL shortener REST API built as a Java 25 and Spring Boot 4.1 modular monolith with two-tier redirect caching and asynchronous click analytics.
 
@@ -185,5 +185,5 @@ Local measurements recorded against an uncapped `byteurl-app` Docker Compose (`p
 
 ## License and author
 
-Licensed under the MIT License.
+All rights reserved. See [LICENSE](LICENSE) for details.
 Built by **Aavishkar Chaudhari** — [GitHub](https://github.com/aavishkarchaudhari)
