@@ -10,17 +10,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@RequiredArgsConstructor
 class AnalyticsRepository {
 
     private final JdbcOperations jdbc;
-
-    AnalyticsRepository(JdbcOperations jdbc) {
-        this.jdbc = jdbc;
-    }
 
     void insertBatch(List<ClickRow> rows) {
         jdbc.batchUpdate(

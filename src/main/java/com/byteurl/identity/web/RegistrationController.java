@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,16 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/auth")
+@RequiredArgsConstructor
 public class RegistrationController {
 
     private final RegistrationService registrationService;
     private final RateLimiter rateLimiter;
-
-    public RegistrationController(
-            RegistrationService registrationService, RateLimiter rateLimiter) {
-        this.registrationService = registrationService;
-        this.rateLimiter = rateLimiter;
-    }
 
     @PostMapping("/register")
     @Operation(summary = "Register a user")

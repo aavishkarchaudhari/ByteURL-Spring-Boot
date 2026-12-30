@@ -13,8 +13,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
@@ -22,9 +21,9 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 @Component
+@Slf4j
 public class RedirectCache {
 
-    private static final Logger log = LoggerFactory.getLogger(RedirectCache.class);
     private static final String KEY_PREFIX = "rd:";
     private static final Duration WARN_INTERVAL = Duration.ofMinutes(1);
 

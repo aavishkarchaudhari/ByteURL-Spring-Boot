@@ -1,5 +1,10 @@
 package com.byteurl.notification;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
+
+@Getter
+@Accessors(fluent = true)
 public enum EmailTemplate {
     PASSWORD_RESET("Reset your ByteURL password", "password-reset"),
     PASSWORD_CHANGED("Your ByteURL password was changed", "password-changed"),
@@ -11,13 +16,5 @@ public enum EmailTemplate {
     EmailTemplate(String subject, String viewName) {
         this.subject = subject;
         this.viewName = viewName;
-    }
-
-    public String subject() {
-        return subject;
-    }
-
-    public String viewName() {
-        return viewName;
     }
 }

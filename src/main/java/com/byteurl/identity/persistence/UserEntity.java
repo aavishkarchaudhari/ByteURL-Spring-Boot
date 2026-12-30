@@ -10,8 +10,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 import org.hibernate.annotations.UuidGenerator;
 
+@Getter
+@Accessors(fluent = true)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "users")
 public class UserEntity {
@@ -40,8 +47,6 @@ public class UserEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    protected UserEntity() {}
-
     public UserEntity(String email, String passwordHash, Instant now) {
         this.email = email;
         this.passwordHash = passwordHash;
@@ -49,33 +54,5 @@ public class UserEntity {
         this.emailVerifiedAt = now;
         this.createdAt = now;
         this.updatedAt = now;
-    }
-
-    public UUID id() {
-        return id;
-    }
-
-    public String email() {
-        return email;
-    }
-
-    public String passwordHash() {
-        return passwordHash;
-    }
-
-    public UserStatus status() {
-        return status;
-    }
-
-    public Instant emailVerifiedAt() {
-        return emailVerifiedAt;
-    }
-
-    public Instant createdAt() {
-        return createdAt;
-    }
-
-    public Instant updatedAt() {
-        return updatedAt;
     }
 }

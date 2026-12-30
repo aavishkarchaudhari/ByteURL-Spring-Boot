@@ -7,10 +7,10 @@ import org.junit.jupiter.api.Test;
 class LinkPropertiesTests {
     @Test
     void requiresAValidBase64KeyContainingAtLeastSixteenBytes() {
-        assertThatThrownBy(() -> new LinkProperties("", 500))
+        assertThatThrownBy(() -> new LinkProperties("", 100))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("required");
-        assertThatThrownBy(() -> new LinkProperties("not-base64!", 500))
+        assertThatThrownBy(() -> new LinkProperties("not-base64!", 100))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("valid base64");
         assertThatThrownBy(
@@ -18,7 +18,7 @@ class LinkPropertiesTests {
                                 new LinkProperties(
                                         java.util.Base64.getEncoder()
                                                 .encodeToString("short".getBytes()),
-                                        500))
+                                        100))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("at least 16 bytes");
     }

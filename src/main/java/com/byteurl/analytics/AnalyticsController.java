@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -22,13 +23,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/links/{id}/analytics")
 @SecurityRequirement(name = "bearerAuth")
+@RequiredArgsConstructor
 public class AnalyticsController {
 
     private final AnalyticsService analytics;
-
-    public AnalyticsController(AnalyticsService analytics) {
-        this.analytics = analytics;
-    }
 
     @GetMapping("/totals")
     @Operation(

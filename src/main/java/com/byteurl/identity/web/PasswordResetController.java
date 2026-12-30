@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,15 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/auth")
+@RequiredArgsConstructor
 public class PasswordResetController {
 
     private final PasswordResetService passwordReset;
     private final RateLimiter rateLimiter;
-
-    public PasswordResetController(PasswordResetService passwordReset, RateLimiter rateLimiter) {
-        this.passwordReset = passwordReset;
-        this.rateLimiter = rateLimiter;
-    }
 
     @PostMapping("/forgot-password")
     @Operation(summary = "Request a password reset email")

@@ -3,27 +3,21 @@ package com.byteurl.analytics;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
+@Slf4j
 public class AnalyticsRetentionJob {
 
-    private static final Logger log = LoggerFactory.getLogger(AnalyticsRetentionJob.class);
     private static final int MAX_BATCHES_PER_RUN = 100;
 
     private final AnalyticsRepository repository;
     private final AnalyticsProperties properties;
     private final Clock clock;
-
-    public AnalyticsRetentionJob(
-            AnalyticsRepository repository, AnalyticsProperties properties, Clock clock) {
-        this.repository = repository;
-        this.properties = properties;
-        this.clock = clock;
-    }
 
     @Scheduled(cron = "${byteurl.analytics.retention-cron:0 15 3 * * *}", zone = "UTC")
     public int purgeExpiredClickEvents() {

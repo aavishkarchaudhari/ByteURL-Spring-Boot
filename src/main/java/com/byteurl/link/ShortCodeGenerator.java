@@ -10,9 +10,13 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ShortCodeGenerator {
+    static final long SIX_CHAR_SPACE = 56_800_235_584L; // 62^6
     private static final String BASE62 =
             "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-    private static final long HALF_MASK = 0xffff_ffffL;
+    private static final int COMPACT_HALF_BITS = 18;
+    private static final long COMPACT_HALF_MASK = (1L << COMPACT_HALF_BITS) - 1;
+    private static final int FULL_HALF_BITS = 32;
+    private static final long FULL_HALF_MASK = 0xffff_ffffL;
     private final JdbcOperations jdbc;
     private final byte[] key;
 
@@ -27,28 +31,62 @@ public class ShortCodeGenerator {
                 scramble(java.util.Objects.requireNonNull(value, "Sequence returned no value")));
     }
 
+    /**
+     * Scrambles sequence values bijectively into 6-character Base62 space [0, 62^6) via
+     * cycle-walking 36-bit Feistel, falling back to full 64-bit Feistel outside that range.
+     */
     public long scramble(long value) {
-        int left = (int) (value >>> 32);
-        int right = (int) value;
-        for (int round = 0; round < 6; round++) {
-            int nextLeft = right;
-            int nextRight = left ^ roundFunction(right, round);
-            left = nextLeft;
-            right = nextRight;
+        if (value >= 0 && value < SIX_CHAR_SPACE) {
+            long current = value;
+            do {
+                current = feistelPermute(current, COMPACT_HALF_BITS, COMPACT_HALF_MASK);
+            } while (current >= SIX_CHAR_SPACE);
+            return current;
         }
-        return ((long) left << 32) | (right & HALF_MASK);
+        long current = value;
+        do {
+            current = feistelPermute(current, FULL_HALF_BITS, FULL_HALF_MASK);
+        } while (Long.compareUnsigned(current, SIX_CHAR_SPACE) < 0);
+        return current;
     }
 
     public long unscramble(long value) {
-        int left = (int) (value >>> 32);
-        int right = (int) value;
+        if (value >= 0 && value < SIX_CHAR_SPACE) {
+            long current = value;
+            do {
+                current = feistelUnpermute(current, COMPACT_HALF_BITS, COMPACT_HALF_MASK);
+            } while (current >= SIX_CHAR_SPACE);
+            return current;
+        }
+        long current = value;
+        do {
+            current = feistelUnpermute(current, FULL_HALF_BITS, FULL_HALF_MASK);
+        } while (Long.compareUnsigned(current, SIX_CHAR_SPACE) < 0);
+        return current;
+    }
+
+    private long feistelPermute(long value, int halfBits, long halfMask) {
+        int left = (int) ((value >>> halfBits) & halfMask);
+        int right = (int) (value & halfMask);
+        for (int round = 0; round < 6; round++) {
+            int nextLeft = right;
+            int nextRight = (int) ((left ^ roundFunction(right, round)) & halfMask);
+            left = nextLeft;
+            right = nextRight;
+        }
+        return (((long) left) << halfBits) | (right & halfMask);
+    }
+
+    private long feistelUnpermute(long value, int halfBits, long halfMask) {
+        int left = (int) ((value >>> halfBits) & halfMask);
+        int right = (int) (value & halfMask);
         for (int round = 5; round >= 0; round--) {
             int priorRight = left;
-            int priorLeft = right ^ roundFunction(left, round);
+            int priorLeft = (int) ((right ^ roundFunction(left, round)) & halfMask);
             left = priorLeft;
             right = priorRight;
         }
-        return ((long) left << 32) | (right & HALF_MASK);
+        return (((long) left) << halfBits) | (right & halfMask);
     }
 
     public static String encode(long value) {
@@ -61,7 +99,7 @@ public class ShortCodeGenerator {
             result.append(BASE62.charAt(parts[1].intValue()));
             number = parts[0];
         } while (number.signum() > 0);
-        while (result.length() < 7) result.append('0');
+        while (result.length() < 6) result.append('0');
         return result.reverse().toString();
     }
 

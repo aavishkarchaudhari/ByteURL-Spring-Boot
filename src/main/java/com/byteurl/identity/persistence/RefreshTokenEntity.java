@@ -7,34 +7,47 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 import org.hibernate.annotations.UuidGenerator;
 
+@Accessors(fluent = true)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "refresh_tokens")
 public class RefreshTokenEntity {
+    @Getter
     @Id
     @GeneratedValue
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     private UUID id;
 
+    @Getter
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
+    @Getter
     @Column(name = "family_id", nullable = false)
     private UUID familyId;
 
+    @Getter
     @Column(name = "token_hash", nullable = false, unique = true, length = 64)
     private String tokenHash;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Getter
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
+    @Getter
     @Column(name = "rotated_at")
     private Instant rotatedAt;
 
+    @Getter
     @Column(name = "revoked_at")
     private Instant revokedAt;
 
@@ -43,8 +56,6 @@ public class RefreshTokenEntity {
 
     @Column(name = "user_agent", length = 200)
     private String userAgent;
-
-    protected RefreshTokenEntity() {}
 
     public RefreshTokenEntity(
             UUID userId,
@@ -59,33 +70,5 @@ public class RefreshTokenEntity {
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
         this.userAgent = userAgent;
-    }
-
-    public UUID id() {
-        return id;
-    }
-
-    public UUID userId() {
-        return userId;
-    }
-
-    public UUID familyId() {
-        return familyId;
-    }
-
-    public String tokenHash() {
-        return tokenHash;
-    }
-
-    public Instant expiresAt() {
-        return expiresAt;
-    }
-
-    public Instant rotatedAt() {
-        return rotatedAt;
-    }
-
-    public Instant revokedAt() {
-        return revokedAt;
     }
 }

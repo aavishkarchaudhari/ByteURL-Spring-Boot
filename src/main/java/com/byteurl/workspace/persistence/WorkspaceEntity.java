@@ -6,7 +6,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 
+@Getter
+@Accessors(fluent = true)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "workspaces")
 public class WorkspaceEntity {
@@ -22,28 +29,10 @@ public class WorkspaceEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    protected WorkspaceEntity() {}
-
     public WorkspaceEntity(UUID id, String name, UUID ownerId, Instant createdAt) {
         this.id = id;
         this.name = name;
         this.ownerId = ownerId;
         this.createdAt = createdAt;
-    }
-
-    public UUID id() {
-        return id;
-    }
-
-    public String name() {
-        return name;
-    }
-
-    public UUID ownerId() {
-        return ownerId;
-    }
-
-    public Instant createdAt() {
-        return createdAt;
     }
 }

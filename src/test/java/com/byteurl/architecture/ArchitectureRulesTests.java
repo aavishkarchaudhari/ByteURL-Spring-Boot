@@ -4,6 +4,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaMethod;
@@ -73,8 +74,8 @@ class ArchitectureRulesTests {
     }
 
     @Test
-    void doesNotUseLombok() {
-        noClasses().should().dependOnClassesThat().resideInAnyPackage("lombok..").check(classes);
+    void doesNotDependOnLombokAtRuntime() {
+        classes().should(noLombokRuntimeTypes()).check(classes);
     }
 
     @Test
@@ -147,6 +148,23 @@ class ArchitectureRulesTests {
                         events.add(
                                 SimpleConditionEvent.violated(
                                         item, item.getName() + " calls printStackTrace"));
+                    }
+                }
+            }
+        };
+    }
+
+    private static ArchCondition<JavaClass> noLombokRuntimeTypes() {
+        return new ArchCondition<>("not depend on Lombok runtime types") {
+            @Override
+            public void check(JavaClass item, ConditionEvents events) {
+                for (Dependency dependency : item.getDirectDependenciesFromSelf()) {
+                    JavaClass target = dependency.getTargetClass();
+                    if (target.getName().startsWith("lombok.")
+                            && !target.getName().equals("lombok.Generated")) {
+                        events.add(
+                                SimpleConditionEvent.violated(
+                                        item, item.getName() + " depends on " + target.getName()));
                     }
                 }
             }

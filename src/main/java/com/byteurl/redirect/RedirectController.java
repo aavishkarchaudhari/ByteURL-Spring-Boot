@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.MDC;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequiredArgsConstructor
 public class RedirectController {
 
     private static final MediaType TEXT_HTML_UTF8 =
@@ -40,15 +42,6 @@ public class RedirectController {
     private final RedirectService redirectService;
     private final ReservedWordsProperties reservedWords;
     private final ClientIpResolver clientIpResolver;
-
-    public RedirectController(
-            RedirectService redirectService,
-            ReservedWordsProperties reservedWords,
-            ClientIpResolver clientIpResolver) {
-        this.redirectService = redirectService;
-        this.reservedWords = reservedWords;
-        this.clientIpResolver = clientIpResolver;
-    }
 
     @RequestMapping(
             path = "/{code:[A-Za-z0-9_-]{3,32}}",
